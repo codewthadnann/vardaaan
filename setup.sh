@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Vardaan Edit Kit & Studio - One-command setup (Mac / Linux)
+# Vardaan Edit Kit - One-command setup (Mac / Linux)
 DIR="$(cd "$(dirname "$0")" && pwd)"
 
-echo "=== Vardaan Edit Kit & Studio Setup ==="
+echo "=== Vardaan Edit Kit Setup ==="
 
 # 1. Check Node.js 22+
 if ! command -v node >/dev/null 2>&1; then
@@ -51,5 +51,4 @@ fi
 echo ""
 echo "Setup complete!"
 echo "  - Run self-test:    python3 selftest.py"
-echo "  - Start Studio UI:  cd studio && npm start"
-echo "  - Use in Claude:    /vardaan-edit"
+echo "  - Use in editor:    /vardaan-edit"

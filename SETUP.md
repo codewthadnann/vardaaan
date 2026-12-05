@@ -1,6 +1,6 @@
 # Setup & Requirements Guide
 
-This guide covers everything needed to install and run **Vardaan Edit Kit** and **Vardaan Studio** on macOS, Linux, and Windows.
+This guide covers everything needed to install and run **Vardaan Edit Kit** directly inside **Claude Code** or **Antigravity** on macOS, Linux, and Windows.
 
 ---
 
@@ -56,19 +56,6 @@ This guide covers everything needed to install and run **Vardaan Edit Kit** and 
    Double-click **`1. Install (Windows).bat`** (or run `powershell -ExecutionPolicy Bypass -File install.ps1`).
 4. **Run self-test:**
    Double-click **`2. Self-test (Windows).bat`** (or run `python selftest.py`).
-
----
-
-## Running Vardaan Studio (Web UI)
-
-Vardaan Studio provides a local web interface for generating and previewing reels:
-
-```bash
-cd studio
-npm start
-```
-
-Then open `http://localhost:4173` in your browser.
 
 ---
 

@@ -1,8 +1,8 @@
-# Vardaan Edit Kit & Studio
+# Vardaan Edit Kit
 
 > **Edit and generate professional videos using Claude Code or Antigravity** — Reels, YouTube edits, SaaS & product promos, Vox-style explainers, 2D/3D motion graphics, and paper-cutout animations, built with [HyperFrames](https://github.com/heygen-com/hyperframes), GSAP, and FFmpeg.
 
-Made by **Sahil Sharma** (core kit, MIT). Extended with **Vardaan Studio** and showcase projects. Works on **macOS, Linux, and Windows**.
+Made by **Sahil Sharma** (core kit, MIT). Works directly inside your code editor (**Claude Code** or **Antigravity**) on **macOS, Linux, and Windows**.
 
 ---
 
@@ -26,14 +26,6 @@ chmod +x setup.sh install.sh
 Or double-click `1. Install (Mac).command` / `1. Install (Windows).bat`, then `2. Self-test (Mac).command` / `2. Self-test (Windows).bat`.
 
 For full step-by-step instructions, see **[SETUP.md](SETUP.md)** and **[START HERE.txt](START%20HERE.txt)**.
-
-### Run Vardaan Studio (Web UI)
-
-```bash
-cd studio
-npm start
-# Open http://localhost:4173
-```
 
 ---
 
