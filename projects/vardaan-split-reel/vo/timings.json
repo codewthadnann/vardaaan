@@ -1,0 +1,103 @@
+{
+  "total_dur": 76.96,
+  "lines": [
+    {
+      "id": "01_s1a",
+      "text": "आजकल AI से कुछ भी करवाया जा सकता है...",
+      "start": 0.25,
+      "end": 2.878,
+      "dur": 2.628
+    },
+    {
+      "id": "02_s1b",
+      "text": "लेकिन क्या हो अगर मैं आपको बताऊँ कि मैंने AI के लिए एक ऐसा पूरा editing toolkit बनाया है, जिससे वो आपके लिए professional-level creative काम कर सकता है?",
+      "start": 3.098,
+      "end": 12.603,
+      "dur": 9.505
+    },
+    {
+      "id": "03_s1c",
+      "text": "Video editing हो, motion graphics हो, sound designing हो या कुछ और...",
+      "start": 12.853,
+      "end": 17.18,
+      "dur": 4.327
+    },
+    {
+      "id": "04_s2",
+      "text": "इसी चीज़ को possible बनाने के लिए मैंने बनाया है आपके लिए एक repository, जिसका नाम है VARDAN.",
+      "start": 17.53,
+      "end": 23.522,
+      "dur": 5.992
+    },
+    {
+      "id": "05_s3a",
+      "text": "अब एक बार इसका GitHub repository देखो.",
+      "start": 23.842,
+      "end": 26.413,
+      "dur": 2.571
+    },
+    {
+      "id": "06_s3b",
+      "text": "इसके अंदर मैंने 40 से भी ज़्यादा अलग-अलग AI skills को एक जगह organize किया है.",
+      "start": 26.613,
+      "end": 32.124,
+      "dur": 5.511
+    },
+    {
+      "id": "07_s4a",
+      "text": "यहाँ आपको अलग-अलग creative tasks के लिए अलग-अलग skills मिलेंगी.",
+      "start": 32.444,
+      "end": 36.452,
+      "dur": 4.008
+    },
+    {
+      "id": "08_s4b",
+      "text": "हर folder का अपना एक purpose है, और हर skill AI को एक specific task करने में मदद करती है.",
+      "start": 36.652,
+      "end": 42.643,
+      "dur": 5.991
+    },
+    {
+      "id": "09_s5a",
+      "text": "अब सिर्फ folders दिखाने से कुछ नहीं होगा, चलो देखते हैं ये actually काम कैसे करता है.",
+      "start": 42.963,
+      "end": 48.66,
+      "dur": 5.697
+    },
+    {
+      "id": "10_s5b",
+      "text": "मैं AI को एक task दूँगा और VARDAN की skills की मदद से उसे पूरा करवाऊँगा.",
+      "start": 48.86,
+      "end": 53.774,
+      "dur": 4.914
+    },
+    {
+      "id": "11_s6a",
+      "text": "और ये देखो इसका result!",
+      "start": 54.124,
+      "end": 55.713,
+      "dur": 1.589
+    },
+    {
+      "id": "12_s6b",
+      "text": "Video editing, motion graphics, transitions, sound design और ऐसे कई creative काम AI की मदद से करवाए जा सकते हैं.",
+      "start": 55.893,
+      "end": 63.575,
+      "dur": 7.682
+    },
+    {
+      "id": "13_s7a",
+      "text": "तो अगर आपको भी VARDAN explore करना है, तो comment करो VARDAN.",
+      "start": 63.925,
+      "end": 67.862,
+      "dur": 3.937
+    },
+    {
+      "id": "14_s7b",
+      "text": "मैं आपके साथ इसका GitHub link और पूरा step-by-step setup process share करूँगा. Let's build something crazy with AI!",
+      "start": 68.082,
+      "end": 76.16,
+      "dur": 8.079
+    }
+  ]
+}

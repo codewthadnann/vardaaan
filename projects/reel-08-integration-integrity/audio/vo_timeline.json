@@ -1,0 +1,47 @@
+{
+  "total_duration": 106.026,
+  "scenes": [
+    {
+      "scene": 1,
+      "start": 0.25,
+      "end": 12.854,
+      "duration": 12.604
+    },
+    {
+      "scene": 2,
+      "start": 13.154,
+      "end": 32.453,
+      "duration": 19.299
+    },
+    {
+      "scene": 3,
+      "start": 32.803,
+      "end": 48.495,
+      "duration": 15.692
+    },
+    {
+      "scene": 4,
+      "start": 48.795,
+      "end": 64.219,
+      "duration": 15.425
+    },
+    {
+      "scene": 5,
+      "start": 64.519,
+      "end": 80.869,
+      "duration": 16.349
+    },
+    {
+      "scene": 6,
+      "start": 81.169,
+      "end": 94.204,
+      "duration": 13.036
+    },
+    {
+      "scene": 7,
+      "start": 94.504,
+      "end": 104.026,
+      "duration": 9.522
+    }
+  ]
+}

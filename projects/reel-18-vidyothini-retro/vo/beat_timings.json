@@ -1,0 +1,110 @@
+{
+  "total_dur": 87.01,
+  "beats": [
+    {
+      "id": "01",
+      "start": 0.2,
+      "end": 4.678,
+      "dur": 4.478,
+      "text": "Want to upgrade your scientific research skills and master the software tools used in modern research?"
+    },
+    {
+      "id": "02",
+      "start": 4.978,
+      "end": 9.651,
+      "dur": 4.673,
+      "text": "Introducing the Advanced Scientific Data Analysis and Research Software Applications programme,"
+    },
+    {
+      "id": "03",
+      "start": 9.801,
+      "end": 17.489,
+      "dur": 7.688,
+      "text": "organised by Vidyothini Edutech in association with the Department of Chemistry and IQAC, University College of Science, Tumkur University."
+    },
+    {
+      "id": "04",
+      "start": 17.889,
+      "end": 21.819,
+      "dur": 3.93,
+      "text": "This six-day programme covers six important areas of scientific research."
+    },
+    {
+      "id": "05",
+      "start": 22.119,
+      "end": 25.228,
+      "dur": 3.109,
+      "text": "Learn PXRD Crystal Structure Refinement using FullProf."
+    },
+    {
+      "id": "06",
+      "start": 25.448,
+      "end": 29.765,
+      "dur": 4.317,
+      "text": "Explore FTIR, UV-Visible and XPS Data Analysis using OriginPro."
+    },
+    {
+      "id": "07",
+      "start": 29.985,
+      "end": 35.353,
+      "dur": 5.368,
+      "text": "Understand Thermal Analysis techniques, including TGA, DTA, DSC and DTG."
+    },
+    {
+      "id": "08",
+      "start": 35.573,
+      "end": 38.794,
+      "dur": 3.221,
+      "text": "Master NMR Processing and Interpretation using TopSpin."
+    },
+    {
+      "id": "09",
+      "start": 39.014,
+      "end": 42.849,
+      "dur": 3.835,
+      "text": "Discover Molecular Docking and Protein-Ligand Analysis using AutoDock Vina."
+    },
+    {
+      "id": "10",
+      "start": 43.069,
+      "end": 46.7,
+      "dur": 3.631,
+      "text": "And learn Publication-Quality Figure Design for presenting your research effectively."
+    },
+    {
+      "id": "11",
+      "start": 47.1,
+      "end": 54.816,
+      "dur": 7.716,
+      "text": "With 75 percent hands-on training and 25 percent theory, gain practical exposure to essential scientific research tools and techniques."
+    },
+    {
+      "id": "12",
+      "start": 55.116,
+      "end": 63.668,
+      "dur": 8.552,
+      "text": "The programme will be conducted online via Google Meet, from 7th to 12th December 2026, between 6 PM and 8 PM IST."
+    },
+    {
+      "id": "13",
+      "start": 63.968,
+      "end": 71.627,
+      "dur": 7.66,
+      "text": "The registration fee is just 750 rupees or 15 US dollars. The last date to register is 5th December 2026."
+    },
+    {
+      "id": "14",
+      "start": 71.927,
+      "end": 81.576,
+      "dur": 9.649,
+      "text": "This programme is designed for undergraduate and postgraduate students, research scholars, postdoctoral researchers, faculty members and scientists from academia and R and D."
+    },
+    {
+      "id": "15",
+      "start": 81.976,
+      "end": 85.808,
+      "dur": 3.832,
+      "text": "Take the next step in your research journey. Register now with Vidyothini Edutech!"
+    }
+  ]
+}

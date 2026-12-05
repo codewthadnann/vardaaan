@@ -1,0 +1,39 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Python / Virtualenv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Exclude WhatsApp / person-sitting-on-chair source & reels
+projects/reel-01/
+projects/reel-02-vox/
+projects/reel-03-mograph/
+projects/reel-04-mix/
+projects/reel-05-ig-trending/
+
+# Exclude large intermediate/raw renders & reference clips (keep final generated MP4s)
+**/render_silent.mp4
+**/render_silent_*.mp4
+**/render_2d_silent.mp4
+**/Final_raw.mp4
+**/source_1080p.mp4
+**/edit/renders/
+**/ref/
+**/audio_16k.wav
+**/vo_16k.f32
+**/selftest_frames/
+**/preview_frames/
+**/preview_caps/
+**/.hyperframes/

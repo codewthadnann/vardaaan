@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Vidyothini Paper Cutout Explainer</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link rel="stylesheet" href="motionkit.css" />
+    <link rel="stylesheet" href="creatorfx.css" />
+    <script src="motionkit.js"></script>
+    <script src="creatorfx.js"></script>
+    <script src="assets/words.js"></script>
+    <style>
+      @font-face { font-family: "Inter Tight"; src: url("fonts/InterTight.ttf") format("truetype"); font-weight: 100 900; }
+      @font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif-Italic.ttf") format("truetype"); font-style: italic; }
+      @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; }
+      :root {
+        --mk-bg: #dcd0b8;
+        --mk-text: #1f1d1a;
+        --mk-navy: #0f2744;
+        --mk-accent: #c24124;
+        --mk-teal: #0e7490;
+        --mk-kraft: #c8ad85;
+        --mk-cap-color: #c24124;
+        --mk-accent-glow: rgba(194, 65, 36, 0.18);
+        --mk-neg: #c24124;
+        --mk-display: "Inter Tight", sans-serif;
+        --mk-serif: "Instrument Serif", serif;
+        --mk-mono: "JetBrains Mono", monospace;
+        --mk-cap-lead: 46px;
+        --mk-cap-key: 72px;
+      }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--mk-bg); }
+      #root {
+        position: relative; width: 1080px; height: 1920px; overflow: hidden;
+        background: radial-gradient(circle at 50% 38%, #ede4d1 0%, #cfc1a5 82%);
+        font-family: var(--mk-display); color: var(--mk-text);
+      }
+      /* Static subtle paper fiber overlay (zero shake) */
+      #paper-tex {
+        position: absolute; inset: 0; z-index: 2; pointer-events: none;
+        background: url("noise.png") repeat; opacity: 0.05;
+      }
+
+      .stage-clip { position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 8; pointer-events: none; }
+      .stage-in { width: 100%; height: 100%; position: relative; }
+
+      .mg-head { position: absolute; top: 155px; left: 80px; right: 80px; text-align: center; }
+      .mg-serif { font-family: var(--mk-serif); font-style: italic; font-size: 50px; color: #3d382e; line-height: 1.1; }
+      .mg-hero { font-family: var(--mk-display); font-weight: 900; font-size: 74px; text-transform: uppercase; letter-spacing: -0.02em; line-height: 1.0; color: var(--mk-navy); margin-top: 8px; }
+      .mg-accent { color: var(--mk-accent); }
+
+      /* Cut-Paper Card with Torn/Cardstock Shadow */
+      .cut-sheet {
+        position: absolute; left: 84px; right: 84px; top: 415px;
+        background: #faf5e8; border: 2px solid rgba(90, 74, 50, 0.18);
+        border-radius: 10px;
+        box-shadow: 0 22px 45px rgba(55, 42, 24, 0.22), 0 4px 0 #e5dac2;
+      }
+      .kraft-sheet {
+        background: #d9c39e; border: 2px solid rgba(90, 74, 50, 0.22);
+        box-shadow: 0 18px 38px rgba(55, 42, 24, 0.22), 0 4px 0 #bea47b;
+      }
+
+      /* Masking Tape & Brass Split-Pins */
+      .tape {
+        position: absolute; width: 130px; height: 34px;
+        background: rgba(246, 232, 184, 0.82);
+        border-left: 2px dashed rgba(140,120,80,0.25);
+        border-right: 2px dashed rgba(140,120,80,0.25);
+        box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+        z-index: 15;
+      }
+      .brad {
+        position: absolute; width: 22px; height: 22px; border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #fde68a 0%, #d97706 70%, #92400e 100%);
+        box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+        z-index: 16;
+      }
+
+      .logo-stage { position: absolute; left: 80px; right: 80px; top: 1110px; display: flex; justify-content: center; }
+      .cut-tag {
+        position: relative; display: inline-flex; align-items: center; gap: 20px;
+        background: #faf5e8; border: 2px solid rgba(90, 74, 50, 0.2);
+        border-radius: 14px; padding: 18px 36px;
+        box-shadow: 0 16px 36px rgba(55, 42, 24, 0.2), 0 4px 0 #dfd2b5;
+      }
+      .sw-logo-img { height: 58px; width: auto; object-fit: contain; display: block; }
+      .sw-logo-name { font-family: var(--mk-display); font-size: 34px; font-weight: 900; color: var(--mk-navy); }
+
+      .paper-strip {
+        position: relative; background: #faf5e8; border: 2px solid rgba(90, 74, 50, 0.18);
+        border-left: 10px solid var(--mk-accent);
+        border-radius: 8px; padding: 20px 30px;
+        box-shadow: 0 14px 30px rgba(55, 42, 24, 0.16);
+        font-size: 29px; font-weight: 800; color: var(--mk-navy); text-align: left;
+      }
+      .cut-chip {
+        background: #faf5e8; border: 2px solid rgba(90, 74, 50, 0.2); border-radius: 10px;
+        padding: 16px 20px; font-size: 25px; font-weight: 800; color: var(--mk-navy);
+        box-shadow: 0 8px 18px rgba(55, 42, 24, 0.14);
+      }
+
+      /* Theme-matched Kinetic Captions */
+      #caps { left: 96px; width: 888px; top: 1385px; height: 220px; z-index: 35; }
+      #caps .mk-cw { color: #1f1d1a; text-shadow: 0 2px 10px rgba(255, 250, 238, 0.7); }
+      #caps .mk-cw.key { color: #c24124; text-shadow: 0 4px 16px rgba(194, 65, 36, 0.2); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-duration="96.54" data-width="1080" data-height="1920" data-fps="30">
+      <div id="paper-tex"></div>
+
+      <!-- SVG Torn-Paper Filter -->
+      <svg width="0" height="0" style="position:absolute;">
+        <defs>
+          <filter id="torn">
+            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+        </defs>
+      </svg>
+
+      <!-- 1. HOOK (0.00 - 5.67s) -->
+      <div id="sc1" class="clip stage-clip" data-start="0" data-duration="5.67" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s1-h" class="mg-head">
+            <div class="mg-serif">Upgrade your</div>
+            <div class="mg-hero">Scientific <span class="mg-accent">Research</span></div>
+          </div>
+          <div id="s1-win" class="cut-sheet" style="height:620px; transform:rotate(-1deg);">
+            <div class="tape" style="top:-16px; left:60px; transform:rotate(-8deg);"></div>
+            <div class="tape" style="top:-16px; right:60px; transform:rotate(7deg);"></div>
+            <div style="padding:44px;">
+              <svg viewBox="0 0 840 360" width="100%" height="360" style="filter:url(#torn) drop-shadow(0 10px 14px rgba(45,35,20,0.22));">
+                <g transform="translate(190,180)">
+                  <polygon points="0,-105 91,-52 91,52 0,105 -91,52 -91,-52" fill="#d9c39e" stroke="#0f2744" stroke-width="8"/>
+                  <circle cx="0" cy="-105" r="16" fill="#c24124"/><circle cx="91" cy="52" r="16" fill="#0e7490"/><circle cx="-91" cy="52" r="16" fill="#c24124"/>
+                </g>
+                <path id="s1-wave" d="M 340 280 L 410 278 L 445 140 L 480 276 L 540 274 L 580 75 L 620 276 L 690 175 L 730 278 L 810 278"
+                  fill="none" stroke="#c24124" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:24px;">
+                <span class="cut-chip" style="transform:rotate(-2deg);">PXRD</span>
+                <span class="cut-chip" style="transform:rotate(1.5deg);">FTIR · UV-Vis · XPS</span>
+                <span class="cut-chip" style="transform:rotate(-1deg);">TGA · DSC</span>
+                <span class="cut-chip" style="transform:rotate(2deg);">NMR</span>
+                <span class="cut-chip" style="transform:rotate(-1.5deg);">Docking</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. INTRO & ORGANISERS (5.67 - 20.26s) -->
+      <div id="sc2" class="clip stage-clip" data-start="5.67" data-duration="14.59" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s2-h" class="mg-head">
+            <div class="mg-hero" style="font-size:54px;">Advanced Scientific Data Analysis<br/><span class="mg-accent">&amp; Research Software</span></div>
+          </div>
+          <div id="s2-logo" style="position:absolute; top:430px; left:0; right:0; text-align:center;">
+            <div style="position:relative; display:inline-block; background:#faf5e8; padding:26px 36px; border-radius:16px; box-shadow:0 22px 45px rgba(55,42,24,0.24); transform:rotate(-1.5deg);">
+              <div class="brad" style="top:12px; left:50%; transform:translateX(-50%);"></div>
+              <img src="assets/logos/vidyothini_transparent.png" alt="Vidyothini Edutech" style="width:360px; height:auto; display:block;"/>
+            </div>
+          </div>
+          <div id="s2-org" class="cut-sheet kraft-sheet" style="top:910px; padding:30px 36px; text-align:center; transform:rotate(1deg);">
+            <div class="tape" style="top:-16px; left:50%; transform:translateX(-50%) rotate(-3deg);"></div>
+            <div style="font-size:28px; font-weight:800; line-height:1.38; color:#0f2744;">
+              Vidyothini Edutech in association with<br/>
+              <span style="color:#c24124;">Dept. of Chemistry &amp; IQAC, UCS, Tumkur University</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. SIX-DAY OVERVIEW (20.26 - 24.77s) -->
+      <div id="sc3" class="clip stage-clip" data-start="20.26" data-duration="4.51" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s3-h" class="mg-head">
+            <div class="mg-serif">Six-Day Programme</div>
+            <div class="mg-hero"><span class="mg-accent">6 Core</span> Areas</div>
+          </div>
+          <div id="s3-grid" class="cut-sheet" style="top:440px; display:grid; grid-template-columns:1fr 1fr; gap:20px; padding:34px;">
+            <div id="g1" class="cut-chip" style="transform:rotate(-2deg); background:#efe6d2;">PXRD Refinement</div>
+            <div id="g2" class="cut-chip" style="transform:rotate(1.8deg); background:#f5ebe0;">FTIR · UV-Vis · XPS</div>
+            <div id="g3" class="cut-chip" style="transform:rotate(1.2deg); background:#e6eef2;">Thermal Analysis</div>
+            <div id="g4" class="cut-chip" style="transform:rotate(-1.8deg); background:#efe6d2;">¹H &amp; ¹³C NMR</div>
+            <div id="g5" class="cut-chip" style="transform:rotate(-1.2deg); background:#f5ebe0;">Molecular Docking</div>
+            <div id="g6" class="cut-chip" style="transform:rotate(2deg); background:#e6eef2;">Figure Design</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. PXRD / FullProf (24.77 - 28.44s) -->
+      <div id="sc4" class="clip stage-clip" data-start="24.77" data-duration="3.67" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s4-h" class="mg-head">
+            <div class="mg-serif">Crystal Structure Refinement</div>
+            <div class="mg-hero"><span class="mg-accent">PXRD</span> Analysis</div>
+          </div>
+          <div id="s4-win" class="cut-sheet" style="height:600px; transform:rotate(1deg); padding:36px;">
+            <div class="tape" style="top:-16px; left:70px; transform:rotate(-6deg);"></div>
+            <svg viewBox="0 0 840 480" width="100%" height="480" style="filter:url(#torn) drop-shadow(0 12px 16px rgba(45,35,20,0.22));">
+              <path id="pxrd-c1" d="M 40 420 L 130 416 L 165 140 L 200 416 L 260 416 L 295 60 L 330 416 L 410 416 L 445 180 L 480 416 L 560 416 L 595 105 L 630 416 L 710 220 L 745 416 L 800 420 Z"
+                fill="#0f2744"/>
+              <path id="pxrd-c2" d="M 40 420 L 130 416 L 165 180 L 200 416 L 260 416 L 295 110 L 330 416 L 410 416 L 445 215 L 480 416 L 560 416 L 595 150 L 630 416 L 710 250 L 745 416 L 800 420 Z"
+                fill="#c24124" opacity="0.88"/>
+            </svg>
+          </div>
+          <div id="s4-logo" class="logo-stage">
+            <div class="cut-tag" style="transform:rotate(-1.5deg);">
+              <div class="brad" style="top:-10px; left:50%; transform:translateX(-50%);"></div>
+              <img class="sw-logo-img" src="assets/logos/fullprof.svg" alt="FullProf" />
+              <span class="sw-logo-name">FullProf</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. FTIR, UV-Vis & XPS / OriginPro (28.44 - 33.60s) -->
+      <div id="sc5" class="clip stage-clip" data-start="28.44" data-duration="5.16" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s5-h" class="mg-head">
+            <div class="mg-serif">Spectroscopy Data Analysis</div>
+            <div class="mg-hero"><span class="mg-accent">FTIR · UV-Vis · XPS</span></div>
+          </div>
+          <div id="s5-win" class="cut-sheet" style="height:600px; transform:rotate(-1deg); padding:36px;">
+            <div class="tape" style="top:-16px; right:70px; transform:rotate(8deg);"></div>
+            <svg viewBox="0 0 840 480" width="100%" height="480" style="filter:url(#torn) drop-shadow(0 12px 16px rgba(45,35,20,0.22));">
+              <path id="spec-c1" d="M 40 90 L 160 90 Q 195 230 230 90 L 360 90 Q 400 280 440 90 L 580 90 Q 615 190 650 90 L 800 90" fill="none" stroke="#0f2744" stroke-width="10"/>
+              <path id="spec-c2" d="M 40 430 L 210 425 Q 300 175 390 422 L 500 422 Q 585 225 670 426 L 800 430 Z" fill="#c24124" opacity="0.88"/>
+            </svg>
+          </div>
+          <div id="s5-logo" class="logo-stage">
+            <div class="cut-tag" style="transform:rotate(1.5deg);">
+              <div class="brad" style="top:-10px; left:50%; transform:translateX(-50%);"></div>
+              <img class="sw-logo-img" src="assets/logos/originlab.png" alt="OriginPro" style="height:52px;" />
+              <span class="sw-logo-name">OriginPro</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. THERMAL ANALYSIS (33.60 - 40.11s) -->
+      <div id="sc6" class="clip stage-clip" data-start="33.60" data-duration="6.51" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s6-h" class="mg-head">
+            <div class="mg-serif">Thermal Analysis</div>
+            <div class="mg-hero"><span class="mg-accent">TGA · DTA · DSC · DTG</span></div>
+          </div>
+          <div id="s6-win" class="cut-sheet" style="height:620px; transform:rotate(1deg); padding:36px;">
+            <div class="tape" style="top:-16px; left:50%; transform:translateX(-50%) rotate(-4deg);"></div>
+            <svg viewBox="0 0 840 480" width="100%" height="480" style="filter:url(#torn) drop-shadow(0 12px 16px rgba(45,35,20,0.22));">
+              <path id="th-c1" d="M 50 85 L 240 90 C 300 95 320 220 390 228 L 530 232 C 595 236 620 365 690 370 L 800 372" fill="none" stroke="#c24124" stroke-width="11" stroke-linecap="round"/>
+              <path id="th-c2" d="M 50 410 L 280 405 Q 350 175 420 405 L 560 405 Q 630 125 700 405 L 800 410 Z" fill="#0e7490" opacity="0.85"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. NMR / TopSpin (40.11 - 43.77s) -->
+      <div id="sc7" class="clip stage-clip" data-start="40.11" data-duration="3.66" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s7-h" class="mg-head">
+            <div class="mg-serif">Processing &amp; Interpretation</div>
+            <div class="mg-hero"><span class="mg-accent">NMR</span> Spectroscopy</div>
+          </div>
+          <div id="s7-win" class="cut-sheet" style="height:600px; transform:rotate(-1deg); padding:36px;">
+            <div class="tape" style="top:-16px; left:80px; transform:rotate(6deg);"></div>
+            <svg viewBox="0 0 840 480" width="100%" height="480" style="filter:url(#torn) drop-shadow(0 12px 16px rgba(45,35,20,0.22));">
+              <path id="nmr-c1" d="M 40 400 L 140 400 L 152 220 L 164 400 L 176 165 L 188 400 L 200 225 L 212 400 L 350 400 L 362 95 L 374 400 L 520 400 L 532 230 L 544 400 L 558 140 L 572 400 L 700 400 L 712 260 L 724 400 L 800 400"
+                fill="none" stroke="#0e7490" stroke-width="10" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div id="s7-logo" class="logo-stage">
+            <div class="cut-tag" style="transform:rotate(-1.5deg);">
+              <div class="brad" style="top:-10px; left:50%; transform:translateX(-50%);"></div>
+              <img class="sw-logo-img" src="assets/logos/bruker.svg" alt="Bruker TopSpin" style="height:52px;" />
+              <span class="sw-logo-name">TopSpin</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. MOLECULAR DOCKING / AutoDock Vina (43.77 - 48.42s) -->
+      <div id="sc8" class="clip stage-clip" data-start="43.77" data-duration="4.65" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s8-h" class="mg-head">
+            <div class="mg-serif">Protein–Ligand Analysis</div>
+            <div class="mg-hero"><span class="mg-accent">Molecular</span> Docking</div>
+          </div>
+          <div id="s8-win" class="cut-sheet" style="height:600px; transform:rotate(1deg); padding:36px;">
+            <div class="tape" style="top:-16px; right:80px; transform:rotate(-7deg);"></div>
+            <svg viewBox="0 0 840 480" width="100%" height="480" style="filter:url(#torn) drop-shadow(0 12px 16px rgba(45,35,20,0.22));">
+              <path d="M 60 130 C 180 40, 220 380, 360 350 C 480 320, 520 70, 670 110 C 750 125, 780 260, 810 230"
+                fill="none" stroke="#0e7490" stroke-width="26" stroke-linecap="round"/>
+              <g transform="translate(430,235)">
+                <g id="dock-lig">
+                  <polygon points="0,-58 50,-29 50,29 0,58 -50,29 -50,-29" fill="#c24124" stroke="#faf5e8" stroke-width="6"/>
+                  <circle cx="0" cy="0" r="14" fill="#fde68a"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <div id="s8-logo" class="logo-stage">
+            <div class="cut-tag" style="transform:rotate(1.5deg);">
+              <div class="brad" style="top:-10px; left:50%; transform:translateX(-50%);"></div>
+              <img class="sw-logo-img" src="assets/logos/autodock_vina.png" alt="AutoDock Vina" />
+              <span class="sw-logo-name">AutoDock Vina</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. PUBLICATION-QUALITY FIGURE DESIGN (48.42 - 52.91s) -->
+      <div id="sc9" class="clip stage-clip" data-start="48.42" data-duration="4.49" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s9-h" class="mg-head">
+            <div class="mg-serif">Present Research Effectively</div>
+            <div class="mg-hero"><span class="mg-accent">Publication</span> Figures</div>
+          </div>
+          <div id="s9-win" class="cut-sheet kraft-sheet" style="padding:32px; display:grid; grid-template-columns:1fr 1fr; gap:22px;">
+            <div id="f1" class="cut-chip" style="height:220px; transform:rotate(-2deg);"><div style="font-weight:900; color:#0f2744;">PXRD</div><svg viewBox="0 0 240 120" width="100%" height="120"><path d="M10 100 L60 98 L85 20 L110 98 L170 98 L195 35 L220 98" fill="none" stroke="#0f2744" stroke-width="6"/></svg></div>
+            <div id="f2" class="cut-chip" style="height:220px; transform:rotate(1.8deg);"><div style="font-weight:900; color:#c24124;">Spectra</div><svg viewBox="0 0 240 120" width="100%" height="120"><path d="M10 95 Q80 15 135 95 Q190 35 230 95" fill="#c24124" opacity="0.85"/></svg></div>
+            <div id="f3" class="cut-chip" style="height:220px; transform:rotate(1.5deg);"><div style="font-weight:900; color:#0e7490;">Thermal</div><svg viewBox="0 0 240 120" width="100%" height="120"><path d="M10 25 L80 28 C120 30 130 88 180 92 L230 94" fill="none" stroke="#0e7490" stroke-width="6"/></svg></div>
+            <div id="f4" class="cut-chip" style="height:220px; transform:rotate(-1.8deg);"><div style="font-weight:900; color:#0f2744;">Docking</div><svg viewBox="0 0 240 120" width="100%" height="120"><circle cx="120" cy="60" r="36" fill="#d9c39e" stroke="#0f2744" stroke-width="6"/><circle cx="120" cy="60" r="14" fill="#c24124"/></svg></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. 75% HANDS-ON / 25% THEORY (52.91 - 61.92s) -->
+      <div id="sc10" class="clip stage-clip" data-start="52.91" data-duration="9.01" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s10-h" class="mg-head">
+            <div class="mg-hero"><span class="mg-accent">75%</span> Hands-On</div>
+            <div class="mg-serif" style="margin-top:8px;">25% Theory · Practical Exposure</div>
+          </div>
+          <div id="s10-card" class="cut-sheet" style="top:450px; padding:48px 36px; display:flex; align-items:center; justify-content:space-around; transform:rotate(-1deg);">
+            <div class="tape" style="top:-16px; left:60px; transform:rotate(-8deg);"></div>
+            <svg viewBox="0 0 220 220" width="240" height="240" style="filter:drop-shadow(0 8px 12px rgba(45,35,20,0.2));">
+              <circle cx="110" cy="110" r="84" fill="none" stroke="#dfd2b5" stroke-width="30"/>
+              <circle id="s10-ring" cx="110" cy="110" r="84" fill="none" stroke="#c24124" stroke-width="30" transform="rotate(-90 110 110)" stroke-linecap="round"/>
+              <text id="s10-pct" x="110" y="124" text-anchor="middle" font-size="48" font-weight="900" fill="#0f2744">75%</text>
+            </svg>
+            <div style="text-align:left;">
+              <div style="font-size:38px; font-weight:900; color:#c24124;">75% HANDS-ON</div>
+              <div style="font-size:30px; font-weight:800; color:#0f2744; margin-top:8px;">25% THEORY</div>
+              <div style="font-size:24px; font-weight:700; color:#5e5a50; margin-top:10px;">Live Practical Sessions</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11. ONLINE VIA GOOGLE MEET + DATES & TIME (61.92 - 71.28s) -->
+      <div id="sc11" class="clip stage-clip" data-start="61.92" data-duration="9.36" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s11-h" class="mg-head">
+            <div class="mg-hero"><span class="mg-accent">7–12 DEC</span> 2026</div>
+            <div class="mg-serif" style="margin-top:8px;">6 PM – 8 PM IST</div>
+          </div>
+          <div id="s11-clock" style="position:absolute; left:0; right:0; top:550px; display:flex; justify-content:center;">
+            <svg viewBox="0 0 260 260" width="280" height="280" style="filter:drop-shadow(0 16px 24px rgba(45,35,20,0.25));">
+              <circle cx="130" cy="130" r="112" fill="#faf5e8" stroke="#0f2744" stroke-width="9"/>
+              <line id="clock-hand" x1="130" y1="130" x2="130" y2="215" stroke="#0f2744" stroke-width="8" stroke-linecap="round"/>
+              <circle cx="130" cy="130" r="12" fill="#d97706"/>
+            </svg>
+          </div>
+          <div id="s11-logo" class="logo-stage">
+            <div class="cut-tag" style="transform:rotate(1.2deg);">
+              <div class="brad" style="top:-10px; left:50%; transform:translateX(-50%);"></div>
+              <img class="sw-logo-img" src="assets/logos/google_meet.svg" alt="Google Meet" />
+              <span class="sw-logo-name">Google Meet</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12. FEE & LAST DATE (71.28 - 80.49s) -->
+      <div id="sc12" class="clip stage-clip" data-start="71.28" data-duration="9.21" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s12-h" class="mg-head">
+            <div class="mg-serif">Registration Fee</div>
+            <div class="mg-hero"><span class="mg-accent">₹750</span> / USD 15</div>
+          </div>
+          <div id="s12-cal" style="position:absolute; left:210px; right:210px; top:500px; background:#faf5e8; border-radius:14px; overflow:visible; box-shadow:0 24px 50px rgba(55,42,24,0.24); text-align:center; transform:rotate(-1.2deg);">
+            <div class="brad" style="top:16px; left:60px;"></div>
+            <div class="brad" style="top:16px; right:60px;"></div>
+            <div style="background:#c24124; color:#fff; padding:24px; font-size:40px; font-weight:900; letter-spacing:0.04em; border-radius:14px 14px 0 0;">
+              DECEMBER 2026
+            </div>
+            <div style="padding:52px 24px; position:relative;">
+              <div style="font-size:145px; font-weight:900; color:#0f2744; line-height:1;">5</div>
+              <svg viewBox="0 0 240 160" width="240" height="160" style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); pointer-events:none;">
+                <ellipse id="cal-ring" cx="120" cy="80" rx="95" ry="62" fill="none" stroke="#c24124" stroke-width="9" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 13. ELIGIBILITY (80.49 - 91.10s) -->
+      <div id="sc13" class="clip stage-clip" data-start="80.49" data-duration="10.61" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s13-h" class="mg-head">
+            <div class="mg-serif">Designed For</div>
+            <div class="mg-hero"><span class="mg-accent">Researchers</span></div>
+          </div>
+          <div style="position:absolute; left:84px; right:84px; top:430px; display:flex; flex-direction:column; gap:20px;">
+            <div id="w1" class="paper-strip" style="transform:rotate(-1deg);">UG &amp; PG Students</div>
+            <div id="w2" class="paper-strip" style="transform:rotate(0.8deg);">Research Scholars</div>
+            <div id="w3" class="paper-strip" style="transform:rotate(-0.6deg);">Postdoctoral Researchers</div>
+            <div id="w4" class="paper-strip" style="transform:rotate(1deg);">Faculty Members</div>
+            <div id="w5" class="paper-strip" style="transform:rotate(-0.8deg);">Scientists · Academia &amp; R&amp;D</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 14. FINAL CTA (91.10 - 96.54s) -->
+      <div id="sc14" class="clip stage-clip" data-start="91.10" data-duration="5.44" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s14-h" class="mg-head">
+            <div class="mg-serif">Take the next step</div>
+          </div>
+          <div id="s14-logo" style="position:absolute; top:380px; left:0; right:0; text-align:center;">
+            <div style="position:relative; display:inline-block; background:#faf5e8; padding:26px 36px; border-radius:18px; box-shadow:0 24px 50px rgba(55,42,24,0.24); transform:rotate(-1.2deg);">
+              <div class="brad" style="top:12px; left:50%; transform:translateX(-50%);"></div>
+              <img src="assets/logos/vidyothini_transparent.png" alt="Vidyothini Edutech" style="width:360px; height:auto; display:block;"/>
+            </div>
+          </div>
+          <div id="s14-cta" style="position:absolute; left:80px; right:80px; top:860px; text-align:center;">
+            <div style="display:inline-block; background:#c24124; color:#fff; padding:24px 62px; border-radius:14px; font-size:44px; font-weight:900; box-shadow:0 18px 40px rgba(194,65,36,0.34), 0 5px 0 #8d2c15; transform:rotate(1deg);">
+              REGISTER NOW
+            </div>
+            <div style="font-family:var(--mk-mono); font-size:32px; font-weight:800; color:var(--mk-navy); margin-top:26px;">
+              vidyothiniedutech.com
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Theme-matched MotionKit Kinetic Captions -->
+      <div class="mk-caps" id="caps"></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const MK = MotionKit(tl, { fps: 30 });
+
+      // Stepped stop-motion pop helper (12-fps tactile feel)
+      const cutPop = (sel, t) => tl.fromTo(sel, { opacity: 0, scale: 0.78, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.32, ease: "steps(4)" }, t);
+
+      MK.blurRise("#s1-h", 0.15); cutPop("#s1-win", 0.35); MK.draw("#s1-wave", 0.7, 1.8, 1200);
+      MK.blurRise("#s2-h", 5.8); cutPop("#s2-logo", 9.0); cutPop("#s2-org", 12.6);
+      MK.blurRise("#s3-h", 20.36); cutPop("#s3-grid", 20.6);
+      [["#g1",21.0],["#g2",21.4],["#g3",21.8],["#g4",22.2],["#g5",22.6],["#g6",23.0]].forEach(([s,t]) => cutPop(s, t));
+
+      MK.blurRise("#s4-h", 24.86); cutPop("#s4-win", 25.0);
+      MK.draw("#pxrd-c1", 25.2, 1.4, 2400); MK.draw("#pxrd-c2", 25.5, 1.4, 2400);
+      cutPop("#s4-logo", 26.8);
+
+      MK.blurRise("#s5-h", 28.54); cutPop("#s5-win", 28.7);
+      MK.draw("#spec-c1", 28.9, 1.5, 1400); cutPop("#s5-logo", 31.3);
+
+      MK.blurRise("#s6-h", 33.70); cutPop("#s6-win", 33.9);
+      MK.draw("#th-c1", 34.1, 1.6, 1400);
+
+      MK.blurRise("#s7-h", 40.20); cutPop("#s7-win", 40.4);
+      MK.draw("#nmr-c1", 40.6, 1.4, 1500); cutPop("#s7-logo", 42.1);
+
+      MK.blurRise("#s8-h", 43.86); cutPop("#s8-win", 44.0);
+      tl.fromTo("#dock-lig", { x: -130, y: -90, scale: 0.7, opacity: 0 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 1.0, ease: "steps(10)" }, 44.4);
+      cutPop("#s8-logo", 46.2);
+
+      MK.blurRise("#s9-h", 48.52); cutPop("#s9-win", 48.7);
+      [["#f1",49.0],["#f2",49.4],["#f3",49.8],["#f4",50.2]].forEach(([s,t]) => cutPop(s, t));
+
+      MK.blurRise("#s10-h", 53.02); cutPop("#s10-card", 53.2);
+      tl.fromTo("#s10-ring", { strokeDasharray: 528, strokeDashoffset: 528 }, { strokeDashoffset: 132, duration: 1.2, ease: "steps(12)" }, 53.5);
+      MK.counter("#s10-pct", 0, 75, 53.5, 1.2, (v) => Math.round(v) + "%");
+
+      MK.blurRise("#s11-h", 62.02); cutPop("#s11-logo", 63.6); cutPop("#s11-clock", 66.2);
+      tl.to("#clock-hand", { rotation: 60, transformOrigin: "130px 130px", duration: 2.0, ease: "steps(16)" }, 66.4);
+
+      MK.blurRise("#s12-h", 71.38); cutPop("#s12-cal", 76.2);
+      MK.draw("#cal-ring", 76.8, 0.75, 520);
+
+      MK.blurRise("#s13-h", 80.58);
+      [["#w1",81.8],["#w2",83.6],["#w3",85.2],["#w4",86.8],["#w5",88.4]].forEach(([s,t]) => cutPop(s, t));
+
+      MK.blurRise("#s14-h", 91.20); cutPop("#s14-logo", 93.1); cutPop("#s14-cta", 93.6);
+
+      MK.captions({ words: window.WORDS, container: "#caps", end: 96.54 });
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "Adnan Editorial Explainer (Portfolio Theme)",
+  "css": {
+    "bg": "#F5F3EB",
+    "ink": "#0D0D0D",
+    "muted": "#525049",
+    "accent": "#10B981",
+    "accent-2": "#2563EB",
+    "danger": "#DC2626"
+  }
+}

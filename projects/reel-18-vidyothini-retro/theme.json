@@ -1,0 +1,20 @@
+{
+  "name": "Retro Vintage Editorial Collage",
+  "mood": "editorial",
+  "bg": "#1A110B",
+  "bgSepia": "#2B1D13",
+  "bgPaper": "#EAE1D2",
+  "bgMat": "#124233",
+  "bgTeal": "#0B1E26",
+  "bgCharcoal": "#101113",
+  "text": "#F4ECDD",
+  "textDark": "#1D1610",
+  "accent": "#C92A20",
+  "gold": "#E6A832",
+  "cyan": "#2FA4D9",
+  "fonts": {
+    "serif": "Playfair Display",
+    "sans": "Anton",
+    "mono": "JetBrains Mono"
+  }
+}

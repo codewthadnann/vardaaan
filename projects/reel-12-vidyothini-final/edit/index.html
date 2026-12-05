@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link rel="stylesheet" href="assets/motionkit.css" />
+    <script src="assets/motionkit.js"></script>
+    <script src="assets/words.js"></script>
+    <style>
+      :root {
+        --mk-serif: "Playfair Display", Georgia, serif;
+        --mk-display: "Inter", sans-serif;
+        --mk-cap-lead: 44px;
+        --mk-cap-key: 68px;
+        --mk-accent: #38bdf8;
+        --mk-accent-glow: rgba(56, 189, 248, 0.45);
+        --mk-neg: #c24124;
+        --paper: #e3dccb;
+        --dark: #14171c;
+        --navy: #0f2744;
+        --terra: #c24124;
+        --teal: #0e7490;
+        --ink: #1b1e23;
+        --muted: #5e5a50;
+        --font-cond: "Oswald", "Inter", sans-serif;
+        --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+        --font-mono: "JetBrains Mono", "SF Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--dark);
+      }
+      #root {
+        position: relative; width: 1080px; height: 1920px; overflow: hidden;
+        background: var(--dark); font-family: var(--font-sans);
+      }
+
+      #bg-paper {
+        position: absolute; inset: 0; z-index: 1; opacity: 0;
+        background:
+          radial-gradient(circle at 50% 45%, rgba(255,255,255,0.34), transparent 65%),
+          linear-gradient(180deg, #e7e0d0 0%, #d8d0be 100%);
+      }
+      #bg-dark {
+        position: absolute; inset: 0; z-index: 1; opacity: 1;
+        background: radial-gradient(circle at 50% 48%, #202731 0%, #12151a 74%);
+      }
+
+      #gl-canvas {
+        position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 4;
+        pointer-events: none;
+      }
+
+      .stage-clip { position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 8; pointer-events: none; }
+      .stage-in { width: 100%; height: 100%; position: relative; }
+
+      .vox-head {
+        position: absolute; top: 155px; left: 76px; right: 76px;
+      }
+      .vox-kicker {
+        font-family: var(--font-cond); font-size: 46px; font-weight: 800;
+        letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.08;
+      }
+      .vox-hero {
+        font-family: var(--font-cond); font-size: 92px; font-weight: 900;
+        letter-spacing: -0.01em; text-transform: uppercase; line-height: 0.98;
+        color: var(--terra); margin-top: 6px;
+      }
+      .ink-dark { color: var(--ink); }
+      .ink-light { color: #f1f5f9; }
+
+      /* Adaptive MotionKit kinetic captions for dark & paper scenes */
+      #caps.paper-mode .mk-cw { color: #1b1e23; text-shadow: 0 2px 10px rgba(255,255,255,0.4); }
+      #caps.paper-mode .mk-cw.key { color: #c24124; text-shadow: 0 4px 18px rgba(194,65,36,0.22); }
+
+      .logo-stage {
+        position: absolute; left: 76px; right: 76px; bottom: 365px;
+        display: flex; flex-direction: column; align-items: center; gap: 18px;
+      }
+      .sw-logo-card {
+        display: inline-flex; align-items: center; gap: 20px;
+        background: #ffffff; border: 1px solid rgba(15, 39, 68, 0.12);
+        border-radius: 22px; padding: 18px 34px;
+        box-shadow: 0 22px 55px rgba(0, 0, 0, 0.22);
+      }
+      .sw-logo-img { height: 64px; width: auto; object-fit: contain; display: block; }
+      .sw-logo-name {
+        font-family: var(--font-sans); font-size: 32px; font-weight: 900; color: var(--navy);
+      }
+
+      .clean-card {
+        background: rgba(255, 252, 245, 0.96); border: 1px solid rgba(27,30,35,0.14);
+        border-radius: 22px; padding: 26px 34px;
+        box-shadow: 0 22px 55px rgba(0,0,0,0.13); color: var(--ink);
+      }
+
+      .who-pill {
+        background: rgba(255, 252, 245, 0.96); border: 1px solid rgba(27,30,35,0.14);
+        border-left: 8px solid var(--terra);
+        border-radius: 18px; padding: 24px 32px;
+        box-shadow: 0 18px 44px rgba(0,0,0,0.11);
+        font-size: 30px; font-weight: 800; color: var(--navy);
+      }
+
+      .flip-box {
+        display: inline-flex; gap: 10px; padding: 16px 22px;
+        background: #5b503b; border-radius: 14px;
+        box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+      }
+      .flip-digit {
+        background: linear-gradient(180deg, #1b1e23 0%, #2a2f37 49%, #14171c 51%, #23272e 100%);
+        color: #f8fafc; font-family: var(--font-mono); font-size: 62px; font-weight: 900;
+        padding: 12px 20px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-duration="86" data-width="1080" data-height="1920" data-fps="30">
+      <div id="bg-dark"></div>
+      <div id="bg-paper"></div>
+      <canvas id="gl-canvas" width="1080" height="1920"></canvas>
+
+      <!-- 1. HOOK (0.00 - 5.40s) -->
+      <div id="sc1" class="clip stage-clip" data-start="0" data-duration="5.40" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s1-head" class="vox-head">
+            <div id="s1-k1" class="vox-kicker ink-light">SCIENTIFIC TOOLS &amp; TECHNIQUES</div>
+            <div id="s1-h1" class="vox-hero">MODERN RESEARCH</div>
+            <div id="s1-k2" class="vox-kicker ink-light" style="font-size:36px; margin-top:12px; color:#cbd5e1;">ALL IN ONE PROGRAMME</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. INTRO & ORGANISERS (5.40 - 18.78s) [3 PHRASE BEATS] -->
+      <div id="sc2" class="clip stage-clip" data-start="5.40" data-duration="13.38" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s2-head" class="vox-head" style="text-align:center;">
+            <div class="vox-kicker ink-dark" style="font-size:36px;">ADVANCED SCIENTIFIC DATA ANALYSIS</div>
+            <div class="vox-hero" style="font-size:74px;">&amp; RESEARCH SOFTWARE</div>
+          </div>
+
+          <div id="s2-org" class="clean-card" style="position:absolute; left:76px; right:76px; top:480px; text-align:center;">
+            <div style="font-size:28px; font-weight:900; color:var(--navy); line-height:1.38;">
+              Department of Chemistry &amp; IQAC<br/>University College of Science, Tumkur University
+            </div>
+          </div>
+
+          <div id="s2-logo-wrap" style="position:absolute; top:760px; left:0; right:0; text-align:center;">
+            <img src="assets/logos/vidyothini_transparent.png" alt="Vidyothini Edutech" style="width:430px; height:auto;"/>
+            <div style="font-size:28px; font-weight:900; color:var(--terra); margin-top:14px;">
+              in association with Vidyothini Edutech
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. SIX DAYS OVERVIEW (18.78 - 23.85s) -->
+      <div id="sc3" class="clip stage-clip" data-start="18.78" data-duration="5.07" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s3-head" class="vox-head">
+            <div id="s3-k1" class="vox-kicker ink-light">OVER SIX DAYS</div>
+            <div id="s3-h1" class="vox-hero">SCIENTIFIC DATA</div>
+            <div id="s3-k2" class="vox-kicker ink-light" style="font-size:40px;">ANALYSIS &amp; RESEARCH SOFTWARE</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. PXRD / FullProf (23.85 - 27.66s) -->
+      <div id="sc4" class="clip stage-clip" data-start="23.85" data-duration="3.81" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc4-in" class="stage-in">
+          <div id="s4-head" class="vox-head">
+            <div class="vox-kicker ink-dark">PXRD CRYSTAL</div>
+            <div class="vox-hero">STRUCTURE</div>
+            <div class="vox-kicker ink-dark" style="font-size:40px;">REFINEMENT</div>
+          </div>
+          <div id="s4-logo" class="logo-stage">
+            <div class="sw-logo-card">
+              <img class="sw-logo-img" src="assets/logos/fullprof.svg" alt="FullProf" />
+              <span class="sw-logo-name">FullProf</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. FTIR, UV-Vis & XPS / OriginPro (27.66 - 32.13s) -->
+      <div id="sc5" class="clip stage-clip" data-start="27.66" data-duration="4.47" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc5-in" class="stage-in">
+          <div id="s5-head" class="vox-head">
+            <div class="vox-kicker ink-light">FTIR · UV-VISIBLE · XPS</div>
+            <div class="vox-hero">DATA ANALYSIS</div>
+          </div>
+          <div id="s5-logo" class="logo-stage">
+            <div class="sw-logo-card">
+              <img class="sw-logo-img" src="assets/logos/originlab.png" alt="OriginPro" style="height:54px;" />
+              <span class="sw-logo-name">OriginPro</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. THERMAL ANALYSIS / OriginPro (32.13 - 36.60s) -->
+      <div id="sc6" class="clip stage-clip" data-start="32.13" data-duration="4.47" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc6-in" class="stage-in">
+          <div id="s6-head" class="vox-head">
+            <div class="vox-kicker ink-dark">TGA · DTA · DSC · DTG</div>
+            <div class="vox-hero">THERMAL</div>
+            <div class="vox-kicker ink-dark" style="font-size:40px;">ANALYSIS</div>
+          </div>
+          <div id="s6-logo" class="logo-stage">
+            <div class="sw-logo-card">
+              <img class="sw-logo-img" src="assets/logos/originlab.png" alt="OriginPro" style="height:54px;" />
+              <span class="sw-logo-name">OriginPro</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. NMR / TopSpin (36.60 - 40.20s) -->
+      <div id="sc7" class="clip stage-clip" data-start="36.60" data-duration="3.60" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc7-in" class="stage-in">
+          <div id="s7-head" class="vox-head">
+            <div class="vox-kicker ink-light">NMR PROCESSING &amp;</div>
+            <div class="vox-hero">INTERPRETATION</div>
+          </div>
+          <div id="s7-logo" class="logo-stage">
+            <div class="sw-logo-card">
+              <img class="sw-logo-img" src="assets/logos/bruker.svg" alt="Bruker TopSpin" style="height:54px;" />
+              <span class="sw-logo-name">TopSpin</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. MOLECULAR DOCKING / AutoDock Vina (40.20 - 44.74s) -->
+      <div id="sc8" class="clip stage-clip" data-start="40.20" data-duration="4.54" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc8-in" class="stage-in">
+          <div id="s8-head" class="vox-head">
+            <div class="vox-kicker ink-dark">MOLECULAR DOCKING &amp;</div>
+            <div class="vox-hero">PROTEIN–LIGAND</div>
+            <div class="vox-kicker ink-dark" style="font-size:40px;">ANALYSIS</div>
+          </div>
+          <div id="s8-logo" class="logo-stage">
+            <div class="sw-logo-card">
+              <img class="sw-logo-img" src="assets/logos/autodock_vina.png" alt="AutoDock Vina" />
+              <span class="sw-logo-name">AutoDock Vina</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. PUBLICATION-QUALITY FIGURE DESIGN (44.74 - 47.60s) -->
+      <div id="sc9" class="clip stage-clip" data-start="44.74" data-duration="2.86" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s9-head" class="vox-head">
+            <div class="vox-kicker ink-light">PUBLICATION-QUALITY</div>
+            <div class="vox-hero">FIGURE DESIGN</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. 75% HANDS-ON / 25% THEORY (47.60 - 55.20s) [3 BEATS] -->
+      <div id="sc10" class="clip stage-clip" data-start="47.60" data-duration="7.60" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s10-head" class="vox-head">
+            <div id="s10-h1" class="vox-hero">75% HANDS-ON</div>
+            <div id="s10-k1" class="vox-kicker ink-dark" style="font-size:42px; margin-top:8px;">25% THEORY</div>
+          </div>
+          <div id="s10-flip" style="position:absolute; left:76px; right:76px; bottom:445px; text-align:center;">
+            <div class="flip-box">
+              <div class="flip-digit">7</div>
+              <div class="flip-digit">5</div>
+              <div class="flip-digit" style="background:var(--terra);">%</div>
+            </div>
+          </div>
+          <div id="s10-live" class="clean-card" style="position:absolute; left:76px; right:76px; bottom:340px; text-align:center; font-size:26px; font-weight:900; color:var(--navy);">
+            Practical Research-Oriented Live Online Sessions
+          </div>
+        </div>
+      </div>
+
+      <!-- 11. DATES, TIME & GOOGLE MEET (55.20 - 62.30s) [3 BEATS + SWEEPING CLOCK] -->
+      <div id="sc11" class="clip stage-clip" data-start="55.20" data-duration="7.10" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s11-head" class="vox-head">
+            <div id="s11-h1" class="vox-hero">7–12 DEC 2026</div>
+            <div id="s11-k1" class="vox-kicker ink-light" style="font-size:44px; margin-top:8px;">6 PM TO 8 PM IST</div>
+          </div>
+          <!-- Animated Stopwatch / Clock Sweep -->
+          <div id="s11-clock" style="position:absolute; left:0; right:0; top:660px; display:flex; justify-content:center;">
+            <svg viewBox="0 0 260 260" width="240" height="240">
+              <circle cx="130" cy="130" r="112" fill="rgba(255,255,255,0.06)" stroke="#f8fafc" stroke-width="6"/>
+              <path id="clock-arc" d="M 130 130 L 130 228 A 98 98 0 0 1 45 81 Z" fill="rgba(194,65,36,0.55)"/>
+              <line id="clock-hand" x1="130" y1="130" x2="130" y2="215" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="130" cy="130" r="9" fill="#c24124"/>
+            </svg>
+          </div>
+          <div id="s11-logo" class="logo-stage">
+            <div class="sw-logo-card">
+              <img class="sw-logo-img" src="assets/logos/google_meet.svg" alt="Google Meet" />
+              <span class="sw-logo-name">Google Meet</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12. ELIGIBILITY (62.30 - 71.15s) [5 STAGGERED AUDIENCE CARDS] -->
+      <div id="sc12" class="clip stage-clip" data-start="62.30" data-duration="8.85" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s12-head" class="vox-head">
+            <div class="vox-kicker ink-dark">OPEN TO</div>
+            <div class="vox-hero">RESEARCHERS</div>
+          </div>
+          <div style="position:absolute; left:76px; right:76px; top:450px; display:flex; flex-direction:column; gap:20px;">
+            <div id="w1" class="who-pill">UG &amp; PG Students</div>
+            <div id="w2" class="who-pill">Research Scholars</div>
+            <div id="w3" class="who-pill">Postdoctoral Researchers</div>
+            <div id="w4" class="who-pill">Faculty Members</div>
+            <div id="w5" class="who-pill">Scientists · Academia &amp; R&amp;D</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 13. REGISTRATION FEE (71.15 - 75.82s) [2 BEATS] -->
+      <div id="sc13" class="clip stage-clip" data-start="71.15" data-duration="4.67" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s13-head" class="vox-head" style="text-align:center;">
+            <div class="vox-kicker ink-light">REGISTRATION FEE</div>
+            <div id="s13-h1" class="vox-hero">₹750</div>
+            <div id="s13-usd" class="vox-kicker ink-light" style="font-size:44px; color:#ffb093; margin-top:8px;">OR 15 US DOLLARS</div>
+          </div>
+          <div id="s13-flip" style="position:absolute; left:76px; right:76px; bottom:370px; text-align:center;">
+            <div class="flip-box">
+              <div class="flip-digit" style="background:var(--terra);">₹</div>
+              <div class="flip-digit">7</div>
+              <div class="flip-digit">5</div>
+              <div class="flip-digit">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 14. REGISTRATION CLOSES (75.82 - 79.53s) [TACTILE CALENDAR + CIRCLED DATE] -->
+      <div id="sc14" class="clip stage-clip" data-start="75.82" data-duration="3.71" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s14-head" class="vox-head" style="text-align:center; top:200px;">
+            <div class="vox-kicker ink-dark">REGISTRATION CLOSES</div>
+          </div>
+          <div id="s14-cal" style="position:absolute; left:190px; right:190px; top:430px; background:#ffffff; border-radius:26px; overflow:hidden; box-shadow:0 26px 65px rgba(0,0,0,0.16); text-align:center;">
+            <div style="background:var(--terra); color:#fff; padding:24px; font-family:var(--font-cond); font-size:44px; font-weight:900; letter-spacing:0.06em;">
+              DECEMBER 2026
+            </div>
+            <div style="padding:56px 24px; position:relative;">
+              <div style="font-family:var(--font-cond); font-size:150px; font-weight:900; color:var(--navy); line-height:1;">5</div>
+              <svg viewBox="0 0 240 160" width="240" height="160" style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); pointer-events:none;">
+                <ellipse id="cal-ring" cx="120" cy="80" rx="95" ry="62" fill="none" stroke="#c24124" stroke-width="8" stroke-linecap="round" stroke-dasharray="520" stroke-dashoffset="520"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 15. FINAL CTA (79.53 - 86.00s) -->
+      <div id="sc15" class="clip stage-clip" data-start="79.53" data-duration="6.47" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s15-head" class="vox-head" style="text-align:center; top:190px;">
+            <div class="vox-kicker ink-dark" style="font-size:38px;">TAKE YOUR RESEARCH SKILLS TO THE NEXT LEVEL</div>
+          </div>
+          <div id="s15-logo" style="position:absolute; top:480px; left:0; right:0; text-align:center;">
+            <img src="assets/logos/vidyothini_transparent.png" alt="Vidyothini Edutech" style="width:450px; height:auto;"/>
+          </div>
+          <div id="s15-cta" style="position:absolute; left:76px; right:76px; bottom:355px; text-align:center;">
+            <div style="display:inline-block; background:var(--terra); color:#fff; padding:26px 64px; border-radius:99px; font-family:var(--font-cond); font-size:50px; font-weight:900; letter-spacing:0.04em; box-shadow:0 22px 50px rgba(194,65,36,0.34);">
+              REGISTER NOW
+            </div>
+            <div style="font-family:var(--font-mono); font-size:32px; font-weight:900; color:var(--navy); margin-top:24px;">
+              vidyothiniedutech.com
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- MotionKit Kinetic Captions (selftest_video style) -->
+      <div class="mk-caps" id="caps" style="left:80px; width:920px; top:1585px; height:190px; z-index:35;"></div>
+    </div>
+
+    <script type="module">
+      import * as THREE from "./assets/js/three.module.js";
+
+      const canvas = document.getElementById("gl-canvas");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+      renderer.setSize(1080, 1920, false);
+      renderer.setPixelRatio(1);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 1080 / 1920, 0.1, 100);
+      camera.position.set(0, 0.25, 8.2);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 0.8);
+      const keyLight = new THREE.DirectionalLight(0xfff1e0, 2.2);
+      keyLight.position.set(4, 6, 6);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.4);
+      rimLight.position.set(-5, -2, -4);
+      scene.add(ambient, keyLight, rimLight);
+
+      const matNavy = new THREE.MeshStandardMaterial({ color: 0x0f2744, roughness: 0.38, metalness: 0.35 });
+      const matTerra = new THREE.MeshStandardMaterial({ color: 0xc24124, roughness: 0.35, metalness: 0.25 });
+      const matCyan = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25, metalness: 0.45, emissive: 0x083344, emissiveIntensity: 0.35 });
+      const matTeal = new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.3, metalness: 0.35 });
+      const matGold = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3, metalness: 0.6 });
+      const matPaper = new THREE.MeshStandardMaterial({ color: 0xf7f3e8, roughness: 0.65, metalness: 0.05 });
+
+      const groups = {};
+      function mkGroup(id) {
+        const g = new THREE.Group();
+        g.visible = false;
+        scene.add(g);
+        groups[id] = g;
+        return g;
+      }
+
+      // 1. 3D Molecular Lattice
+      {
+        const g = mkGroup("mol");
+        const pts = [
+          [0, 1.3, 0], [1.12, 0.65, 0.3], [1.12, -0.65, -0.3],
+          [0, -1.3, 0], [-1.12, -0.65, 0.3], [-1.12, 0.65, -0.3]
+        ];
+        pts.forEach((p, idx) => {
+          const s = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 24), idx % 2 === 0 ? matTerra : matCyan);
+          s.position.set(...p);
+          g.add(s);
+        });
+        for (let i = 0; i < 6; i++) {
+          const a = new THREE.Vector3(...pts[i]);
+          const b = new THREE.Vector3(...pts[(i + 1) % 6]);
+          const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, a.distanceTo(b), 12), matPaper);
+          cyl.position.copy(a.clone().add(b).multiplyScalar(0.5));
+          cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+          g.add(cyl);
+        }
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.035, 16, 80), matCyan);
+        ring.rotation.x = Math.PI * 0.35;
+        g.add(ring);
+      }
+
+      // 2. 3D 6-Day Orbital Monument
+      {
+        const g = mkGroup("orbit");
+        g.add(new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.11, 20, 64), matGold));
+        g.add(new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.05, 16, 48), matCyan));
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2;
+          const blk = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.54, 0.26), i === 5 ? matTerra : matPaper);
+          blk.position.set(Math.cos(ang) * 1.45, Math.sin(ang) * 1.45, 0.16);
+          blk.rotation.z = ang;
+          g.add(blk);
+        }
+      }
+
+      // 3. 3D PXRD Unit Cell + Bragg Bars
+      {
+        const g = mkGroup("pxrd");
+        const wire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.75, 1.75, 1.75)), new THREE.LineBasicMaterial({ color: 0x0f2744 }));
+        wire.position.set(0, 0.8, 0);
+        g.add(wire);
+        for (const x of [-0.875, 0.875]) for (const y of [-0.875, 0.875]) for (const z of [-0.875, 0.875]) {
+          const atom = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), matTerra);
+          atom.position.set(x, y + 0.8, z);
+          g.add(atom);
+        }
+        [0.45, 1.35, 0.6, 2.05, 0.8, 1.6, 0.5, 1.1].forEach((h, i) => {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.22, h, 0.22), i % 2 === 0 ? matNavy : matTerra);
+          bar.position.set(-1.75 + i * 0.5, -1.25 + h / 2, 0.6);
+          g.add(bar);
+        });
+      }
+
+      // 4. 3D Spectroscopy Ribbons
+      {
+        const g = mkGroup("spec");
+        const colors = [matCyan, matTerra, matGold];
+        for (let r = 0; r < 3; r++) {
+          const pts = [];
+          for (let i = 0; i <= 24; i++) {
+            const x = -2.2 + (i / 24) * 4.4;
+            const y = Math.exp(-Math.pow((i - (7 + r * 5)) / 2.2, 2)) * (1.5 - r * 0.2) - 0.35;
+            pts.push(new THREE.Vector3(x, y, (r - 1) * 0.9));
+          }
+          g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.09, 12, false), colors[r]));
+        }
+      }
+
+      // 5. 3D Thermal Curves
+      {
+        const g = mkGroup("therm");
+        const tgaPts = [
+          new THREE.Vector3(-2.2, 1.2, 0), new THREE.Vector3(-0.8, 1.15, 0),
+          new THREE.Vector3(-0.2, 0.1, 0), new THREE.Vector3(0.8, 0.05, 0),
+          new THREE.Vector3(1.3, -1.1, 0), new THREE.Vector3(2.2, -1.15, 0)
+        ];
+        const dscPts = [
+          new THREE.Vector3(-2.2, -0.9, 0.6), new THREE.Vector3(-0.6, -0.85, 0.6),
+          new THREE.Vector3(-0.1, 0.9, 0.6), new THREE.Vector3(0.5, -0.85, 0.6),
+          new THREE.Vector3(1.2, 1.2, 0.6), new THREE.Vector3(2.2, -0.9, 0.6)
+        ];
+        g.add(
+          new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tgaPts), 48, 0.1, 14, false), matTerra),
+          new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(dscPts), 48, 0.08, 14, false), matNavy)
+        );
+      }
+
+      // 6. 3D NMR Benzene + Spectral Pillars
+      {
+        const g = mkGroup("nmr");
+        const ring = new THREE.Group();
+        ring.position.set(0, 0.9, 0);
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2;
+          const atom = new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 20), matCyan);
+          atom.position.set(Math.cos(ang) * 0.95, Math.sin(ang) * 0.95, 0);
+          ring.add(atom);
+        }
+        ring.add(new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.055, 16, 6), matTerra));
+        g.add(ring);
+        [0.5, 1.4, 0.9, 1.9, 0.7, 1.2].forEach((h, i) => {
+          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, h, 12), matTeal);
+          p.position.set(-1.5 + i * 0.6, -1.2 + h / 2, 0);
+          g.add(p);
+        });
+      }
+
+      // 7. 3D Protein Helix + Docking Ligand
+      {
+        const g = mkGroup("dock");
+        const helixPts = [];
+        for (let i = 0; i <= 50; i++) {
+          const u = (i / 50) * Math.PI * 3.5;
+          helixPts.push(new THREE.Vector3(-2.1 + (i / 50) * 4.2, Math.sin(u) * 0.95, Math.cos(u) * 0.95));
+        }
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(helixPts), 80, 0.16, 16, false), matNavy));
+        const ligand = new THREE.Group();
+        ligand.name = "ligand";
+        ligand.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), matTerra));
+        const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), matGold); s1.position.set(0.55, 0.35, 0);
+        const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), matTeal); s2.position.set(-0.55, -0.35, 0);
+        ligand.add(s1, s2);
+        g.add(ligand);
+      }
+
+      // 8. 3D Publication Figures
+      {
+        const g = mkGroup("figs");
+        const coords = [[-1.15, 0.85], [1.15, 0.85], [-1.15, -0.85], [1.15, -0.85]];
+        const accents = [matCyan, matTerra, matTeal, matGold];
+        coords.forEach(([x, y], i) => {
+          const card = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.35, 0.12), matPaper);
+          card.position.set(x, y, 0);
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.22, 0.16), accents[i]);
+          bar.position.set(x, y + 0.35, 0.04);
+          g.add(card, bar);
+        });
+      }
+
+      // 9. 3D 75% Donut Ring
+      {
+        const g = mkGroup("donut");
+        const bgRing = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.28, 24, 64), new THREE.MeshStandardMaterial({ color: 0xb9b09c, roughness: 0.5 }));
+        const fgRing = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.32, 24, 64, Math.PI * 1.5), matTerra);
+        fgRing.rotation.z = Math.PI * 0.5;
+        g.add(bgRing, fgRing);
+      }
+
+      function render3D(t) {
+        Object.values(groups).forEach(g => (g.visible = false));
+        camera.position.set(0, 0.25, 8.2);
+        camera.lookAt(0, 0, 0);
+
+        if (t < 5.40) {
+          const g = groups.mol; g.visible = true;
+          const p = t / 5.40;
+          g.rotation.y = p * Math.PI * 1.2;
+          g.rotation.x = Math.sin(p * Math.PI) * 0.35;
+          camera.position.z = 8.4 - p * 1.6;
+        } else if (t >= 18.78 && t < 23.85) {
+          const g = groups.orbit; g.visible = true;
+          const p = (t - 18.78) / 5.07;
+          g.rotation.y = p * Math.PI * 1.2;
+          g.rotation.x = 0.25;
+        } else if (t >= 23.85 && t < 27.66) {
+          const g = groups.pxrd; g.visible = true;
+          const p = (t - 23.85) / 3.81;
+          g.rotation.y = -0.5 + p * 1.3;
+          g.rotation.x = 0.2;
+        } else if (t >= 27.66 && t < 32.13) {
+          const g = groups.spec; g.visible = true;
+          const p = (t - 27.66) / 4.47;
+          g.rotation.y = -0.6 + p * 1.1;
+          g.rotation.x = 0.35;
+        } else if (t >= 32.13 && t < 36.60) {
+          const g = groups.therm; g.visible = true;
+          const p = (t - 32.13) / 4.47;
+          g.rotation.y = 0.5 - p * 1.0;
+          g.rotation.x = 0.25;
+        } else if (t >= 36.60 && t < 40.20) {
+          const g = groups.nmr; g.visible = true;
+          const p = (t - 36.60) / 3.60;
+          g.rotation.y = p * Math.PI * 0.9;
+        } else if (t >= 40.20 && t < 44.74) {
+          const g = groups.dock; g.visible = true;
+          const p = (t - 40.20) / 4.54;
+          g.rotation.y = -0.35 + p * 0.7;
+          const lig = g.getObjectByName("ligand");
+          if (lig) {
+            const ease = Math.min(1, p * 1.35);
+            lig.position.set((1 - ease) * -2.0, (1 - ease) * 1.6, (1 - ease) * 1.5);
+            lig.rotation.z = p * 3.0;
+          }
+        } else if (t >= 44.74 && t < 47.60) {
+          const g = groups.figs; g.visible = true;
+          const p = (t - 44.74) / 2.86;
+          g.rotation.y = (1 - p) * -0.55;
+          g.rotation.x = (1 - p) * 0.25;
+        } else if (t >= 47.60 && t < 55.20) {
+          const g = groups.donut; g.visible = true;
+          const p = (t - 47.60) / 7.60;
+          g.position.set(0, 0.35, 0);
+          g.rotation.y = Math.sin(p * Math.PI) * 0.65;
+          g.rotation.x = 0.28;
+        } else if (t >= 71.15 && t < 75.82) {
+          const g = groups.orbit; g.visible = true;
+          const p = (t - 71.15) / 4.67;
+          g.position.set(0, 0.35, 0);
+          g.rotation.y = p * Math.PI * 0.8;
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => render3D(tl.time())
+      });
+
+      const themes = [
+        [0.00, "dark"],  [5.40, "paper"], [18.78, "dark"], [23.85, "paper"],
+        [27.66, "dark"], [32.13, "paper"],[36.60, "dark"], [40.20, "paper"],
+        [44.74, "dark"], [47.60, "paper"],[55.20, "dark"], [62.30, "paper"],
+        [71.15, "dark"], [75.82, "paper"]
+      ];
+      for (const [tStart, mode] of themes) {
+        tl.to("#bg-paper", { opacity: mode === "paper" ? 1 : 0, duration: 0.16 }, tStart);
+        tl.to("#bg-dark",  { opacity: mode === "dark"  ? 1 : 0, duration: 0.16 }, tStart);
+        tl.set("#caps", { className: mode === "paper" ? "mk-caps paper-mode" : "mk-caps" }, tStart);
+      }
+
+      // 1. Hook
+      tl.fromTo("#s1-k1", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, 0.15);
+      tl.fromTo("#s1-h1", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38 }, 0.6);
+      tl.fromTo("#s1-k2", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, 3.4);
+
+      // 2. Intro (3 beats)
+      tl.fromTo("#s2-head", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4 }, 5.5);
+      tl.fromTo("#s2-org", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.4)" }, 9.4);
+      tl.fromTo("#s2-logo-wrap", { scale: 0.78, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 14.8);
+
+      // 3. Six days
+      tl.fromTo("#s3-k1", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3 }, 18.88);
+      tl.fromTo("#s3-h1", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, 19.6);
+      tl.fromTo("#s3-k2", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, 20.8);
+
+      // 4-8. Software Scenes with Circular Iris Reveals + Logo Pops
+      tl.fromTo("#sc4-in", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(145% at 50% 50%)", duration: 0.45, ease: "power2.out" }, 23.85);
+      tl.fromTo("#s4-logo", { y: 30, scale: 0.85, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.6)" }, 25.5);
+
+      tl.fromTo("#sc5-in", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(145% at 50% 50%)", duration: 0.45, ease: "power2.out" }, 27.66);
+      tl.fromTo("#s5-logo", { y: 30, scale: 0.85, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.6)" }, 29.8);
+
+      tl.fromTo("#sc6-in", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(145% at 50% 50%)", duration: 0.45, ease: "power2.out" }, 32.13);
+      tl.fromTo("#s6-logo", { y: 30, scale: 0.85, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.6)" }, 33.6);
+
+      tl.fromTo("#sc7-in", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(145% at 50% 50%)", duration: 0.45, ease: "power2.out" }, 36.60);
+      tl.fromTo("#s7-logo", { y: 30, scale: 0.85, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.6)" }, 38.2);
+
+      tl.fromTo("#sc8-in", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(145% at 50% 50%)", duration: 0.45, ease: "power2.out" }, 40.20);
+      tl.fromTo("#s8-logo", { y: 30, scale: 0.85, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.6)" }, 42.3);
+
+      // 9. Figure Design
+      tl.fromTo("#s9-head", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, 44.82);
+
+      // 10. 75% Hands-On (3 beats)
+      tl.fromTo("#s10-h1", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, 47.70);
+      tl.fromTo("#s10-flip", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.5)" }, 48.0);
+      tl.fromTo("#s10-k1", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, 50.2);
+      tl.fromTo("#s10-live", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "back.out(1.4)" }, 52.3);
+
+      // 11. Dates, Time & Google Meet (3 beats + clock sweep)
+      tl.fromTo("#s11-h1", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, 55.30);
+      tl.fromTo("#s11-k1", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, 58.10);
+      tl.fromTo("#s11-clock", { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35 }, 58.15);
+      tl.to("#clock-hand", { rotation: 60, transformOrigin: "130px 130px", duration: 1.6, ease: "power2.out" }, 58.3);
+      tl.fromTo("#s11-logo", { y: 30, scale: 0.85, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.6)" }, 60.1);
+
+      // 12. Eligibility (5 staggered cards)
+      tl.fromTo("#s12-head", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, 62.40);
+      tl.fromTo("#w1", { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: "back.out(1.4)" }, 62.8);
+      tl.fromTo("#w2", { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: "back.out(1.4)" }, 64.4);
+      tl.fromTo("#w3", { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: "back.out(1.4)" }, 65.9);
+      tl.fromTo("#w4", { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: "back.out(1.4)" }, 67.5);
+      tl.fromTo("#w5", { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: "back.out(1.4)" }, 69.0);
+
+      // 13. Fee (2 beats)
+      tl.fromTo("#s13-h1", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35 }, 72.10);
+      tl.fromTo("#s13-flip", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.6)" }, 72.25);
+      tl.fromTo("#s13-usd", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, 73.60);
+
+      // 14. Calendar + Circled Date
+      tl.fromTo("#s14-head", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, 75.90);
+      tl.fromTo("#s14-cal", { scale: 0.88, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.5)" }, 76.10);
+      tl.to("#cal-ring", { strokeDashoffset: 0, duration: 0.75, ease: "power2.out" }, 76.80);
+
+      // 15. Final CTA
+      tl.fromTo("#s15-head", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4 }, 79.64);
+      tl.fromTo("#s15-logo", { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 81.80);
+      tl.fromTo("#s15-cta",  { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.6)" }, 82.40);
+
+      const MK = MotionKit(tl, { fps: 30 });
+      MK.captions({ words: window.WORDS, container: "#caps", end: 86 });
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      render3D(0);
+    </script>
+  </body>
+</html>

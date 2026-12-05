@@ -1,0 +1,11 @@
+{
+  "name": "Vox Tang Collage Palette",
+  "css": {
+    "bg": "#9C1F1D",
+    "ink": "#1A1816",
+    "muted": "#5C5447",
+    "accent": "#D89B2B",
+    "accent-2": "#1E2B58",
+    "danger": "#D93B2B"
+  }
+}

@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Adnan — Vox Collage Intro (Director + FX)</title>
+    <script src="gsap.min.js"></script>
+    <script src="motionkit.js"></script>
+    <script src="creatorfx.js"></script>
+    <script src="words.js"></script>
+    <link rel="stylesheet" href="motionkit.css" />
+    <link rel="stylesheet" href="creatorfx.css" />
+    <style>
+      @font-face { font-family: "Inter Tight"; src: url("fonts/InterTight.ttf") format("truetype"); font-weight: 100 900; }
+      @font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif-Italic.ttf") format("truetype"); font-style: italic; }
+      @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; }
+      @font-face { font-family: "Playfair Display"; src: url("fonts/PlayfairDisplay-Italic.ttf") format("truetype"); font-style: italic; font-weight: 400 900; }
+      @font-face { font-family: "Anton"; src: url("fonts/Anton.ttf") format("truetype"); }
+
+      :root {
+        --mk-bg: #9C1F1D;
+        --mk-ink: #1A1816;
+        --mk-text: #FFFFFF;
+        --mk-accent: #FFD166;
+        --mk-accent-glow: rgba(255, 209, 102, 0.55);
+        --mk-neg: #FF4D5A;
+        --mk-display: "Inter Tight", sans-serif;
+        --mk-serif: "Instrument Serif", serif;
+        --mk-mono: "JetBrains Mono", monospace;
+        --mk-cap-lead: 52px;
+        --mk-cap-key: 86px;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #9C1F1D; }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #9C1F1D;
+        font-family: "Inter Tight", sans-serif;
+        color: #1A1816;
+      }
+
+      /* Flat construction-paper backgrounds per beat */
+      .bg-layer { position: absolute; inset: 0; pointer-events: none; }
+      #bg1 { background: #9C1F1D; opacity: 1; }
+      #bg2 { background: #D89B2B; opacity: 0; }
+      #bg3 { background: #1E2B58; opacity: 0; }
+      #bg4 { background: #9C1F1D; opacity: 0; }
+      #bg5 { background: #1E2B58; opacity: 0; }
+
+      .mk-cam { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+
+      /* Parchment backing sheet (like showcase-tang) */
+      .parchment-board {
+        position: absolute;
+        left: 96px; top: 60px; width: 1728px; height: 860px;
+        background: #ECE2C6;
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35);
+      }
+
+      .news-clip {
+        position: absolute;
+        background: #E4DBC3;
+        border: 1px solid rgba(26, 24, 22, 0.2);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+        padding: 18px 22px;
+        font-family: "Playfair Display", serif;
+        font-size: 15px; line-height: 1.45; color: rgba(26, 24, 22, 0.48);
+        overflow: hidden;
+      }
+
+      /* Masking tape & halftone dot tape */
+      .tape {
+        position: absolute; height: 38px; width: 150px;
+        background: rgba(244, 236, 212, 0.82);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+        z-index: 25;
+      }
+      .dot-tape {
+        position: absolute; height: 32px; width: 200px;
+        background-color: #E8E1CE;
+        background-image: radial-gradient(#1A1816 32%, transparent 33%);
+        background-size: 12px 12px;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+        z-index: 26;
+      }
+
+      /* Scissor-cut white paper border + shadow */
+      .cutout {
+        background: #FAF6EC;
+        padding: 14px;
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
+        border: 1px solid rgba(26, 24, 22, 0.14);
+      }
+      .cutout img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+      /* Tang-style double-bordered cartouche plaque */
+      .cartouche {
+        background: #F4EEDB;
+        border: 4px solid #1A1816;
+        padding: 10px;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      }
+      .cartouche-inner {
+        border: 2px solid #1A1816;
+        padding: 18px 40px;
+        text-align: center;
+      }
+      .cartouche-title {
+        font-family: "Anton", sans-serif;
+        font-size: 82px; line-height: 0.96; letter-spacing: 0.02em;
+        color: #9C1F1D;
+      }
+      .cartouche-sub {
+        font-family: "Playfair Display", serif; font-style: italic;
+        font-size: 26px; color: #1A1816; margin-top: 8px;
+      }
+
+      .seal {
+        width: 82px; height: 82px;
+        border: 4px solid #B82824;
+        background: #FAF6EC;
+        color: #B82824;
+        font-family: "JetBrains Mono", monospace;
+        font-weight: 800; font-size: 18px; line-height: 1.1;
+        display: flex; align-items: center; justify-content: center; text-align: center;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+      }
+
+      .geo-tri {
+        position: absolute; width: 0; height: 0;
+        border-left: 34px solid transparent; border-right: 34px solid transparent;
+        border-bottom: 60px solid #2F69B2;
+        filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+      }
+      .geo-dot {
+        position: absolute; width: 60px; height: 60px; border-radius: 50%;
+        background: #D93B2B;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+      }
+
+      /* Paper checklist chip (Director style) */
+      .vox-chip {
+        position: absolute;
+        display: flex; align-items: center; gap: 16px;
+        background: #FAF6EC;
+        border: 3px solid #1A1816;
+        padding: 14px 28px 14px 16px;
+        font-family: "Anton", sans-serif;
+        font-size: 36px; letter-spacing: 0.02em; color: #1A1816;
+        box-shadow: 0 12px 26px rgba(0, 0, 0, 0.32);
+        opacity: 0;
+      }
+      .vox-tick {
+        width: 44px; height: 44px; border-radius: 50%;
+        background: #9C1F1D; display: grid; place-items: center; flex: none;
+      }
+      .vox-tick svg { width: 26px; height: 26px; }
+      .vox-tick path { fill: none; stroke: #FAF6EC; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+
+      .paper-tag {
+        position: absolute;
+        background: #FAF6EC;
+        border: 3px solid #1A1816;
+        padding: 16px 30px;
+        font-family: "Anton", sans-serif;
+        font-size: 38px; letter-spacing: 0.03em; color: #1A1816;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+        opacity: 0;
+      }
+
+      .strike-wrap { position: relative; display: inline-block; color: #5C5447; }
+      .strike-bar {
+        position: absolute; left: -10px; right: -10px; top: 52%; height: 7px;
+        background: #D93B2B; border-radius: 4px; transform-origin: 0 50%;
+      }
+
+      .beat { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+      #beat1 { opacity: 1; }
+
+      /* Bottom gradient scrim + MotionKit kinetic captions */
+      .vox-scrim {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 260px;
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.62) 55%, rgba(0, 0, 0, 0.82));
+        pointer-events: none; z-index: 35;
+      }
+      .mk-caps {
+        position: absolute;
+        left: 160px; right: 160px;
+        bottom: 65px; height: 150px;
+        display: flex; align-items: center; justify-content: center;
+        z-index: 40; pointer-events: none;
+      }
+
+      /* Animated cursor & ripple */
+      .cursor-el {
+        position: absolute; left: 0; top: 0; width: 44px; height: 44px;
+        pointer-events: none; opacity: 0; z-index: 44;
+        filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45));
+      }
+      .ripple-el {
+        position: absolute; width: 52px; height: 52px; border-radius: 50%;
+        border: 4px solid #FFD166; opacity: 0; pointer-events: none; z-index: 43;
+      }
+
+      .mk-flash { position: absolute; inset: 0; background: #ffffff; opacity: 0; pointer-events: none; z-index: 46; }
+      .mk-grain { position: absolute; inset: 0; background-image: url("noise.png"); opacity: 0.065; pointer-events: none; z-index: 50; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="66.0">
+      <div class="bg-layer" id="bg1"></div>
+      <div class="bg-layer" id="bg2"></div>
+      <div class="bg-layer" id="bg3"></div>
+      <div class="bg-layer" id="bg4"></div>
+      <div class="bg-layer" id="bg5"></div>
+
+      <div class="mk-cam" id="cam">
+        <!-- BEAT 1: Crimson Red Intro + Portrait + 4 Ticked Pillars (0s - 14.5s) -->
+        <div class="beat" id="beat1">
+          <div class="parchment-board"></div>
+          <div class="news-clip" data-layout-ignore="true" style="left:130px;top:630px;width:540px;height:230px;">
+            BUILD LOG // VOL. 01 — Instead of just thinking about ideas, we start building them. Applied AI, software engineering, and shipping real products from scratch.
+          </div>
+
+          <div class="tape" style="left:75px;top:46px;transform:rotate(-35deg);"></div>
+          <div class="dot-tape" style="left:1420px;top:42px;transform:rotate(2deg);"></div>
+          <div class="dot-tape" style="left:60px;top:460px;transform:rotate(90deg);"></div>
+          <div class="geo-tri" style="left:1080px;top:110px;transform:rotate(14deg);"></div>
+          <div class="geo-dot" style="left:940px;top:120px;"></div>
+
+          <div class="cutout" id="b1Portrait" style="position:absolute;left:180px;top:120px;width:420px;height:490px;transform:rotate(-2deg);">
+            <img src="assets/hero.jpg" alt="Adnan" />
+          </div>
+          <div class="tape" style="left:310px;top:100px;transform:rotate(3deg);"></div>
+
+          <div class="cartouche" id="b1Title" style="position:absolute;left:1160px;top:90px;width:580px;">
+            <div class="cartouche-inner">
+              <div class="cartouche-title">ADNAN.</div>
+              <div class="cartouche-sub">BUILDER &amp; DEVELOPER</div>
+            </div>
+          </div>
+          <div class="seal" style="position:absolute;left:1200px;top:350px;">ADNAN<br/>2026</div>
+
+          <div class="vox-chip" id="chip1" style="left:700px;top:450px;transform:rotate(-1.5deg);">
+            <div class="vox-tick"><svg viewBox="0 0 24 24"><path id="tk1" d="M5 13l4 4L19 7"/></svg></div>
+            <span>TECHNOLOGY</span>
+          </div>
+          <div class="vox-chip" id="chip2" style="left:1070px;top:450px;transform:rotate(1.5deg);background:#D89B2B;color:#FAF6EC;">
+            <div class="vox-tick" style="background:#1A1816;"><svg viewBox="0 0 24 24"><path id="tk2" d="M5 13l4 4L19 7"/></svg></div>
+            <span>ARTIFICIAL INTELLIGENCE</span>
+          </div>
+          <div class="vox-chip" id="chip3" style="left:720px;top:590px;transform:rotate(1deg);">
+            <div class="vox-tick"><svg viewBox="0 0 24 24"><path id="tk3" d="M5 13l4 4L19 7"/></svg></div>
+            <span>INNOVATION</span>
+          </div>
+          <div class="vox-chip" id="chip4" style="left:1090px;top:590px;transform:rotate(-1.5deg);background:#1E2B58;color:#FAF6EC;">
+            <div class="vox-tick" style="background:#D89B2B;"><svg viewBox="0 0 24 24"><path id="tk4" d="M5 13l4 4L19 7"/></svg></div>
+            <span>ENTREPRENEURSHIP</span>
+          </div>
+        </div>
+
+        <!-- BEAT 2: Mustard Gold + FarmExplain & MolForge 3D Cut-Outs (14.5s - 31.5s) -->
+        <div class="beat" id="beat2">
+          <div class="parchment-board" style="background:#F0E7D0;"></div>
+          <div class="tape" style="left:80px;top:46px;transform:rotate(-30deg);"></div>
+          <div class="dot-tape" style="left:860px;top:42px;"></div>
+          <div class="geo-tri" style="left:150px;top:200px;transform:rotate(-18deg);"></div>
+          <div class="geo-dot" style="left:1640px;top:220px;"></div>
+
+          <div class="cartouche" id="b2Head" style="position:absolute;left:220px;top:85px;width:1480px;">
+            <div class="cartouche-inner" style="padding:14px 30px;">
+              <div class="cartouche-title" style="font-size:62px;color:#1E2B58;">CONCEPTS INTO REAL PROJECTS</div>
+            </div>
+          </div>
+
+          <div class="cutout" id="b2Farm" style="position:absolute;left:180px;top:270px;width:720px;height:490px;transform:rotate(-1.5deg);opacity:0;">
+            <img src="assets/farmexplain.webp" alt="FarmExplain" style="height:390px;" />
+            <div style="padding:12px 8px 4px 8px;display:flex;justify-content:space-between;align-items:baseline;">
+              <span style="font-family:'Anton',sans-serif;font-size:36px;color:#1A1816;">FARMEXPLAIN</span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:18px;color:#9C1F1D;">AI CROP SOLUTION</span>
+            </div>
+          </div>
+          <div class="tape" style="left:460px;top:248px;transform:rotate(2deg);"></div>
+
+          <div class="cutout" id="b2Mol" style="position:absolute;left:1010px;top:270px;width:720px;height:490px;transform:rotate(1.8deg);opacity:0;">
+            <img src="assets/molforge.webp" alt="MolForge" style="height:390px;" />
+            <div style="padding:12px 8px 4px 8px;display:flex;justify-content:space-between;align-items:baseline;">
+              <span style="font-family:'Anton',sans-serif;font-size:36px;color:#1A1816;">MOLFORGE</span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:18px;color:#1E2B58;">CHEMICAL DESKTOP APP</span>
+            </div>
+          </div>
+          <div class="tape" style="left:1290px;top:248px;transform:rotate(-3deg);"></div>
+        </div>
+
+        <!-- BEAT 3: Indigo Navy + Learning, Strike-through & Bringing Ideas to Life (31.5s - 45.2s) -->
+        <div class="beat" id="beat3">
+          <div class="parchment-board" style="background:#ECE2C6;"></div>
+          <div class="dot-tape" style="left:820px;top:42px;"></div>
+          <div class="tape" style="left:1690px;top:54px;transform:rotate(38deg);"></div>
+          <div class="geo-dot" style="left:210px;top:150px;"></div>
+          <div class="geo-tri" style="left:1580px;top:670px;transform:rotate(22deg);"></div>
+
+          <div class="paper-tag" id="b3Tag1" style="left:210px;top:155px;font-size:46px;transform:rotate(-2deg);">STILL LEARNING</div>
+          <div class="paper-tag" id="b3Tag2" style="left:710px;top:155px;font-size:46px;transform:rotate(1.5deg);">MAKING MISTAKES</div>
+          <div class="paper-tag" id="b3Tag3" style="left:1260px;top:155px;font-size:46px;transform:rotate(-1deg);background:#D89B2B;color:#FAF6EC;">BUILDING FORWARD</div>
+
+          <div class="cartouche" id="b3Hero" style="position:absolute;left:260px;top:370px;width:1400px;opacity:0;">
+            <div class="cartouche-inner" style="padding:30px 42px;">
+              <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:38px;color:#5C5447;margin-bottom:12px;">
+                Not someone who <span class="strike-wrap">just talks<span class="strike-bar" id="voxStrike"></span></span> about ideas —
+              </div>
+              <div class="cartouche-title" style="font-size:90px;color:#9C1F1D;">BRINGING THEM TO LIFE.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BEAT 4: Crimson Red + Founders, Developers, Designers + Cursor Click (45.2s - 58.2s) -->
+        <div class="beat" id="beat4">
+          <div class="parchment-board"></div>
+          <div class="tape" style="left:90px;top:46px;transform:rotate(-32deg);"></div>
+          <div class="dot-tape" style="left:960px;top:42px;"></div>
+          <div class="geo-tri" style="left:1620px;top:130px;transform:rotate(15deg);"></div>
+          <div class="geo-dot" style="left:180px;top:720px;"></div>
+
+          <div class="cartouche" id="b4Head" style="position:absolute;left:320px;top:95px;width:1280px;">
+            <div class="cartouche-inner" style="padding:14px 30px;">
+              <div class="cartouche-title" style="font-size:64px;color:#1E2B58;">BUILD SOMETHING MEANINGFUL</div>
+            </div>
+          </div>
+
+          <svg style="position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none;" viewBox="0 0 1920 1080">
+            <path id="voxLine1" d="M 460 440 L 960 440" stroke="#9C1F1D" stroke-width="6" stroke-dasharray="14 10" fill="none" />
+            <path id="voxLine2" d="M 960 440 L 1460 440" stroke="#1E2B58" stroke-width="6" stroke-dasharray="14 10" fill="none" />
+          </svg>
+
+          <div class="paper-tag" id="b4Node1" style="left:240px;top:390px;font-size:48px;transform:rotate(-2deg);">FOUNDERS</div>
+          <div class="paper-tag" id="b4Node2" style="left:750px;top:390px;font-size:48px;transform:rotate(1.5deg);background:#D89B2B;color:#FAF6EC;">DEVELOPERS</div>
+          <div class="paper-tag" id="b4Node3" style="left:1280px;top:390px;font-size:48px;transform:rotate(-1.5deg);background:#1E2B58;color:#FAF6EC;">DESIGNERS</div>
+
+          <div class="paper-tag" id="b4Connect" style="left:720px;top:630px;font-size:52px;background:#9C1F1D;color:#FAF6EC;opacity:0;">LET'S CONNECT ↗</div>
+        </div>
+
+        <!-- BEAT 5: Indigo Finale — Learn, Build, Grow Together + Decoder URL (58.2s - 66.0s) -->
+        <div class="beat" id="beat5">
+          <div class="parchment-board" style="background:#ECE2C6;"></div>
+          <div class="tape" style="left:80px;top:46px;transform:rotate(-32deg);"></div>
+          <div class="tape" style="left:1680px;top:50px;transform:rotate(32deg);"></div>
+          <div class="dot-tape" style="left:850px;top:42px;"></div>
+          <div class="geo-tri" style="left:200px;top:200px;transform:rotate(-14deg);"></div>
+          <div class="geo-dot" style="left:1640px;top:680px;"></div>
+
+          <div class="cartouche" id="b5Card" style="position:absolute;left:240px;top:170px;width:1440px;">
+            <div class="cartouche-inner" style="padding:40px 50px;">
+              <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:38px;color:#5C5447;margin-bottom:16px;">
+                Just getting started — sharing the journey.
+              </div>
+              <div class="cartouche-title" style="font-size:98px;color:#9C1F1D;">
+                <span id="wLearn" style="opacity:0;">LEARN.</span>
+                <span id="wBuild" style="opacity:0;color:#1E2B58;"> BUILD.</span>
+                <span id="wGrow" style="opacity:0;"> GROW TOGETHER.</span>
+              </div>
+              <div id="urlDecoder" style="margin-top:24px;font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;color:#1A1816;">
+                adnan-portfolio-orcin-nu.vercel.app
+              </div>
+            </div>
+          </div>
+          <div class="seal" style="position:absolute;left:1530px;top:610px;">ADNAN<br/>2026</div>
+        </div>
+      </div>
+
+      <!-- Cursor & Ripple -->
+      <svg class="cursor-el" id="cursor" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#1A1816" stroke-width="1.5">
+        <path d="M4 2l16 10-7 2-3 7L4 2z"/>
+      </svg>
+      <div class="ripple-el" id="ripple"></div>
+
+      <!-- Director Bottom Scrim + Kinetic Captions + Flash + Grain -->
+      <div class="vox-scrim"></div>
+      <div class="mk-caps" id="caps"></div>
+      <div class="mk-flash" id="flash"></div>
+      <div class="mk-grain" id="grain"></div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const MK = MotionKit(tl, { fps: 30 });
+      const CF = CreatorFX(tl, { root: "#root", fps: 30 });
+
+      MK.grain("#grain", 66.0);
+
+      // Director Kinetic Captions (serif italic lead + bold glowing key word on every phrase)
+      MK.captions({
+        words: window.WORDS,
+        container: "#caps",
+        end: 66.0,
+        max: 4
+      });
+
+      // ---- BEAT 1 (0.0s - 14.5s) ----
+      MK.tiltIn("#b1Title", 0.2);
+      MK.zoom("#cam", 0.5, { to: 1.04, origin: "50% 45%", inDur: 3.0, hold: 8.0, outDur: 2.5 });
+      MK.flash("#flash", 6.96);
+      MK.chipIn("#chip1", 8.78); MK.draw("#tk1", 8.90, 0.22, 30);
+      MK.chipIn("#chip2", 10.08); MK.draw("#tk2", 10.20, 0.22, 30);
+      MK.chipIn("#chip3", 12.32); MK.draw("#tk3", 12.44, 0.22, 30);
+      MK.chipIn("#chip4", 13.44); MK.draw("#tk4", 13.56, 0.22, 30);
+
+      // ---- BEAT 2 (14.5s - 31.5s) ----
+      tl.to("#beat1", { opacity: 0, duration: 0.25 }, 14.35);
+      tl.to("#bg2", { opacity: 1, duration: 0.3 }, 14.35);
+      tl.to("#beat2", { opacity: 1, duration: 0.3 }, 14.45);
+      MK.tiltIn("#b2Farm", 23.94);
+      MK.flash("#flash", 23.94);
+      MK.tiltIn("#b2Mol", 27.50);
+      MK.zoom("#cam", 24.0, { to: 1.05, origin: "50% 50%", inDur: 1.2, hold: 4.5, outDur: 1.2 });
+
+      // ---- BEAT 3 (31.5s - 45.2s) ----
+      tl.to("#beat2", { opacity: 0, duration: 0.25 }, 31.35);
+      tl.to("#bg3", { opacity: 1, duration: 0.3 }, 31.35);
+      tl.to("#beat3", { opacity: 1, duration: 0.3 }, 31.45);
+      MK.popIn("#b3Tag1", 34.5);
+      MK.popIn("#b3Tag2", 36.52);
+      MK.popIn("#b3Tag3", 37.38);
+      MK.tiltIn("#b3Hero", 41.2);
+      MK.strike("#voxStrike", 42.2, 0.35);
+      MK.flash("#flash", 44.42);
+      MK.zoom("#cam", 42.2, { to: 1.06, origin: "50% 55%", inDur: 0.8, hold: 1.5, outDur: 0.6 });
+
+      // ---- BEAT 4 (45.2s - 58.2s) ----
+      tl.to("#beat3", { opacity: 0, duration: 0.25 }, 45.05);
+      tl.to("#bg4", { opacity: 1, duration: 0.3 }, 45.05);
+      tl.to("#beat4", { opacity: 1, duration: 0.3 }, 45.15);
+      MK.popIn("#b4Node1", 48.64);
+      MK.draw("#voxLine1", 49.6, 0.5, 520);
+      MK.popIn("#b4Node2", 50.82);
+      MK.draw("#voxLine2", 51.2, 0.35, 520);
+      MK.popIn("#b4Node3", 51.50);
+      MK.popIn("#b4Connect", 56.5);
+      MK.click("#cursor", "#ripple", "#b4Connect", 57.42, { x: 920, y: 675 });
+
+      // ---- BEAT 5 (58.2s - 66.0s) ----
+      tl.to("#beat4", { opacity: 0, duration: 0.25 }, 58.05);
+      tl.to("#bg5", { opacity: 1, duration: 0.3 }, 58.05);
+      tl.to("#beat5", { opacity: 1, duration: 0.3 }, 58.15);
+      MK.tiltIn("#b5Card", 58.25);
+      MK.popIn("#wLearn", 61.88);
+      MK.popIn("#wBuild", 62.88);
+      MK.slam("#wGrow", 63.96);
+      MK.flash("#flash", 63.96);
+      if (CF.decoder) CF.decoder("#urlDecoder", "adnan-portfolio-orcin-nu.vercel.app", 64.0, 0.8);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

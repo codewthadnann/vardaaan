@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>VARDAN - Half-Screen AI Editing Reel (Light Editorial)</title>
+    <script src="gsap.min.js"></script>
+    <script src="motionkit.js"></script>
+    <link rel="stylesheet" href="motionkit.css" />
+    <style>
+      @font-face { font-family: "Inter Tight"; src: url("fonts/InterTight.ttf") format("truetype"); font-weight: 100 900; }
+      @font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif-Italic.ttf") format("truetype"); font-style: italic; }
+      @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; }
+      @font-face { font-family: "Poppins"; src: url("fonts/Poppins-Bold.ttf") format("truetype"); font-weight: 700; }
+
+      :root {
+        --mk-bg: #f4f6fb;
+        --mk-text: #12131a;
+        --mk-muted: rgba(18, 19, 26, 0.68);
+        --mk-accent: #4353ff;
+        --mk-accent-glow: rgba(67, 83, 255, 0.22);
+        --mk-second: #6c3bff;
+        --mk-mint: #0ea572;
+        --mk-neg: #e63946;
+        --mk-display: "Inter Tight", sans-serif;
+        --mk-serif: "Instrument Serif", serif;
+        --mk-mono: "JetBrains Mono", monospace;
+      }
+
+      body { margin: 0; background: #000000; }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #000000;
+        font-family: var(--mk-display);
+        color: var(--mk-text);
+      }
+      .abs { position: absolute; }
+
+      /* TOP HALF STAGE ONLY (y: 0..960) — bottom half (y: 960..1920) stays pure black & empty */
+      #top-stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 960px;
+        overflow: hidden;
+        background: linear-gradient(180deg, #f8f9fd 0%, #eef1f9 100%);
+      }
+      #split-line {
+        position: absolute;
+        left: 0;
+        top: 956px;
+        width: 1080px;
+        height: 4px;
+        background: linear-gradient(90deg, var(--mk-accent), var(--mk-second), var(--mk-mint));
+        z-index: 60;
+      }
+
+      /* Soft pastel atmosphere & subtle editorial grid */
+      #b1 { width: 620px; height: 620px; left: -140px; top: -140px; background: rgba(67, 83, 255, 0.16); }
+      #b2 { width: 560px; height: 560px; left: 580px; top: 320px; background: rgba(14, 165, 114, 0.12); }
+      .light-grid {
+        position: absolute; inset: 0;
+        background-image: linear-gradient(rgba(18, 19, 26, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(18, 19, 26, 0.045) 1px, transparent 1px);
+        background-size: 68px 68px;
+        -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 45%, #000 35%, transparent 80%);
+        mask-image: radial-gradient(ellipse 75% 75% at 50% 45%, #000 35%, transparent 80%);
+      }
+
+      /* Light frosted cards & chips */
+      .card-light {
+        background: rgba(255, 255, 255, 0.88);
+        border: 1.5px solid rgba(18, 19, 26, 0.10);
+        box-shadow: 0 22px 55px rgba(18, 19, 26, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(20px);
+        color: var(--mk-text);
+      }
+      .chip-light {
+        background: rgba(255, 255, 255, 0.92);
+        border: 1.5px solid rgba(18, 19, 26, 0.10);
+        box-shadow: 0 12px 30px rgba(18, 19, 26, 0.07);
+        color: var(--mk-text);
+      }
+
+      /* Avatar */
+      .av-wrap {
+        position: absolute;
+        border-radius: 50%;
+        padding: 7px;
+        background: linear-gradient(135deg, var(--mk-accent), var(--mk-second), var(--mk-mint));
+        box-shadow: 0 16px 40px rgba(67, 83, 255, 0.25);
+        opacity: 0;
+      }
+      .av-wrap img {
+        display: block; width: 100%; height: 100%; object-fit: cover;
+        border-radius: 50%; border: 4px solid #ffffff; box-sizing: border-box;
+      }
+      .av-ring {
+        position: absolute; inset: -12px; border-radius: 50%;
+        border: 2.5px dashed rgba(67, 83, 255, 0.42);
+      }
+
+      /* Scene 1: Hook (y: 160..760) */
+      #s1-pill {
+        left: 300px; top: 175px; width: 480px; height: 56px;
+        border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 12px;
+        font-family: var(--mk-mono); font-size: 22px; font-weight: 700; color: var(--mk-accent);
+        opacity: 0;
+      }
+      .dot-live { width: 12px; height: 12px; border-radius: 50%; background: var(--mk-mint); box-shadow: 0 0 10px rgba(14,165,114,0.5); }
+      #s1-hero { left: 150px; top: 265px; width: 780px; font-size: 82px; color: var(--mk-text); }
+      .hero-accent { color: var(--mk-accent); text-shadow: 0 10px 30px rgba(67, 83, 255, 0.22); }
+      #s1-sub { left: 150px; top: 255px; width: 780px; font-size: 52px; color: var(--mk-text); line-height: 1.1; }
+      .s1-chip { left: 190px; width: 700px; height: 78px; box-sizing: border-box; font-size: 30px; }
+
+      /* Scene 2: Introduction (Face + VARDAN) */
+      #s2-av { left: 175px; top: 235px; width: 240px; height: 240px; }
+      #s2-card {
+        left: 455px; top: 230px; width: 475px; height: 250px;
+        border-radius: 28px; padding: 28px; box-sizing: border-box;
+        display: flex; flex-direction: column; justify-content: center;
+        opacity: 0;
+      }
+      #s2-kicker { font-family: var(--mk-mono); font-size: 20px; font-weight: 700; color: var(--mk-mint); margin-bottom: 10px; }
+      #s2-name { font-size: 84px; font-weight: 900; letter-spacing: -0.02em; color: var(--mk-accent); line-height: 1; }
+      #s2-tag { font-size: 26px; font-weight: 600; color: var(--mk-muted); margin-top: 10px; }
+
+      /* Scene 3: GitHub Reveal */
+      #s3-repo {
+        left: 150px; top: 185px; width: 780px; height: 540px;
+        border-radius: 30px; padding: 30px 34px; box-sizing: border-box;
+        opacity: 0;
+      }
+      .gh-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+      .gh-user { font-family: var(--mk-mono); font-size: 26px; color: var(--mk-muted); }
+      .gh-user strong { color: var(--mk-text); font-weight: 800; }
+      .gh-badge {
+        padding: 8px 18px; border-radius: 999px;
+        background: rgba(67,83,255,0.10); border: 1.5px solid rgba(67,83,255,0.35);
+        font-family: var(--mk-mono); font-size: 20px; color: var(--mk-accent); font-weight: 700;
+      }
+      .gh-stat-row {
+        display: flex; align-items: center; gap: 26px;
+        padding: 22px 26px; border-radius: 22px;
+        background: #f4f6fb; border: 1.5px solid rgba(18,19,26,0.08);
+        margin-bottom: 22px;
+      }
+      #s3-num { font-size: 92px; font-weight: 900; color: var(--mk-accent); line-height: 1; }
+      .gh-stat-txt { font-size: 28px; font-weight: 700; line-height: 1.25; color: var(--mk-text); }
+      .gh-tags { display: flex; flex-wrap: wrap; gap: 12px; }
+      .gh-tag {
+        padding: 9px 18px; border-radius: 12px;
+        background: rgba(14,165,114,0.10); border: 1px solid rgba(14,165,114,0.28);
+        font-family: var(--mk-mono); font-size: 21px; font-weight: 600; color: var(--mk-mint);
+      }
+
+      /* Scene 4: Folder Walkthrough */
+      #s4-tree {
+        left: 150px; top: 180px; width: 780px; height: 550px;
+        border-radius: 30px; padding: 24px 28px; box-sizing: border-box;
+        opacity: 0;
+      }
+      .win-bar { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid rgba(18,19,26,0.10); margin-bottom: 16px; }
+      .win-dot { width: 13px; height: 13px; border-radius: 50%; background: rgba(18,19,26,0.20); }
+      .win-path { margin-left: 12px; font-family: var(--mk-mono); font-size: 22px; font-weight: 600; color: var(--mk-muted); }
+      .f-row {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 15px 20px; margin-bottom: 12px; border-radius: 16px;
+        background: #f6f8fc; border: 1.5px solid rgba(18,19,26,0.08);
+        font-family: var(--mk-mono); font-size: 25px; font-weight: 600; color: var(--mk-text); opacity: 0;
+      }
+      .f-meta { font-size: 19px; color: var(--mk-muted); font-weight: 500; }
+      #s4-file-pill {
+        margin-top: 10px; padding: 14px 20px; border-radius: 16px;
+        background: rgba(67,83,255,0.10); border: 1.5px solid rgba(67,83,255,0.45);
+        font-family: var(--mk-mono); font-size: 22px; font-weight: 700; color: var(--mk-accent);
+        opacity: 0;
+      }
+
+      /* Scene 5: AI Demonstration */
+      #s5-prompt {
+        left: 150px; top: 195px; width: 780px; height: 220px;
+        border-radius: 28px; padding: 24px 28px; box-sizing: border-box;
+        opacity: 0;
+      }
+      #s5-typed { font-family: var(--mk-mono); font-size: 27px; font-weight: 600; color: var(--mk-text); line-height: 1.4; }
+      #s5-caret { display: inline-block; width: 3px; height: 28px; background: var(--mk-accent); vertical-align: middle; margin-left: 4px; }
+      #s5-run {
+        left: 150px; top: 445px; width: 780px; height: 260px;
+        border-radius: 28px; padding: 26px 30px; box-sizing: border-box;
+        opacity: 0;
+      }
+      #s5-prog-track { width: 100%; height: 14px; border-radius: 7px; background: rgba(18,19,26,0.10); overflow: hidden; margin: 22px 0; }
+      #s5-prog-fill { width: 100%; height: 100%; background: linear-gradient(90deg, var(--mk-second), var(--mk-accent), var(--mk-mint)); transform-origin: 0 50%; }
+      #s5-pct { font-family: var(--mk-mono); font-size: 30px; font-weight: 800; color: var(--mk-accent); }
+
+      /* Scene 6: Results Showcase */
+      #s6-res {
+        left: 150px; top: 180px; width: 780px; height: 550px;
+        border-radius: 30px; padding: 28px 32px; box-sizing: border-box;
+        opacity: 0;
+      }
+      .res-row {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 16px 22px; margin-bottom: 14px; border-radius: 18px;
+        background: #f6f8fc; border: 1.5px solid rgba(14,165,114,0.35);
+        font-size: 28px; font-weight: 700; color: var(--mk-text); opacity: 0;
+      }
+      .res-tag { font-family: var(--mk-mono); font-size: 20px; font-weight: 700; color: var(--mk-mint); }
+
+      /* Scene 7: CTA */
+      #s7-av { left: 175px; top: 185px; width: 180px; height: 180px; }
+      #s7-brand {
+        left: 390px; top: 195px; width: 540px; height: 160px;
+        display: flex; flex-direction: column; justify-content: center; opacity: 0;
+      }
+      #s7-logo { font-size: 76px; font-weight: 900; color: var(--mk-text); line-height: 1; }
+      #s7-sub { font-family: var(--mk-mono); font-size: 22px; font-weight: 700; color: var(--mk-accent); margin-top: 8px; }
+      #s7-cta {
+        left: 150px; top: 405px; width: 780px; height: 112px;
+        border-radius: 56px; display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(135deg, var(--mk-accent), var(--mk-second));
+        color: #ffffff; font-size: 44px; font-weight: 900;
+        box-shadow: 0 18px 42px rgba(67,83,255,0.35); opacity: 0;
+      }
+      #s7-card {
+        left: 150px; top: 545px; width: 780px; height: 185px;
+        border-radius: 26px; padding: 22px 30px; box-sizing: border-box;
+        font-size: 28px; font-weight: 600; line-height: 1.55; opacity: 0;
+      }
+
+      /* Oversized Cursor + Ripple */
+      #cursor { left: 760px; top: 680px; width: 64px; height: 64px; z-index: 50; opacity: 0; filter: drop-shadow(0 6px 14px rgba(18,19,26,0.28)); }
+      #ripple { left: 460px; top: 300px; width: 84px; height: 84px; border-radius: 50%; border: 4px solid var(--mk-accent); z-index: 49; opacity: 0; }
+
+      /* Kinetic captions strictly inside bottom of TOP HALF (y: 775..940) — dark ink on light canvas */
+      #caps { left: 150px; right: 150px; top: 775px; height: 165px; z-index: 40; }
+      :root { --mk-cap-lead: 44px; --mk-cap-key: 66px; }
+      .mk-cw { color: #12131a; text-shadow: none; }
+      .mk-cw.key { color: var(--mk-accent); text-shadow: 0 8px 24px rgba(67, 83, 255, 0.18); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="77.5">
+      <div id="top-stage">
+        <div class="mk-blob" id="b1"></div>
+        <div class="mk-blob" id="b2"></div>
+        <div class="light-grid"></div>
+        <div class="mk-grain" id="grain" style="opacity:0.035;"></div>
+
+        <!-- Scene 1: Hook -->
+        <div class="card-light abs" id="s1-pill"><span class="dot-live"></span> AI EDITING TOOLKIT</div>
+        <div class="mk-big hero-accent" id="s1-hero">AI CAN DO ANYTHING?</div>
+        <div class="mk-big" id="s1-sub">PRO CREATIVE WORK</div>
+        <div class="mk-chip chip-light s1-chip" id="s1-c1" style="top: 410px">
+          <div class="mk-tick"><svg viewBox="0 0 24 24"><path id="s1t1" d="M5 13l4 4L19 7" /></svg></div>
+          <span>Video Editing</span>
+        </div>
+        <div class="mk-chip chip-light s1-chip" id="s1-c2" style="top: 505px">
+          <div class="mk-tick"><svg viewBox="0 0 24 24"><path id="s1t2" d="M5 13l4 4L19 7" /></svg></div>
+          <span>Motion Graphics</span>
+        </div>
+        <div class="mk-chip chip-light s1-chip" id="s1-c3" style="top: 600px">
+          <div class="mk-tick"><svg viewBox="0 0 24 24"><path id="s1t3" d="M5 13l4 4L19 7" /></svg></div>
+          <span>Sound Designing</span>
+        </div>
+
+        <!-- Scene 2: Introduction -->
+        <div class="av-wrap" id="s2-av">
+          <div class="av-ring" id="s2-ring"></div>
+          <img src="avatar.jpg" alt="Creator Avatar" />
+        </div>
+        <div class="card-light abs" id="s2-card">
+          <div id="s2-kicker">NEW REPOSITORY</div>
+          <div id="s2-name">VARDAN</div>
+          <div id="s2-tag">AI Editing Skills Toolkit</div>
+        </div>
+
+        <!-- Scene 3: GitHub Reveal -->
+        <div class="card-light abs" id="s3-repo">
+          <div class="gh-top">
+            <div class="gh-user">github.com / <strong>vardaan</strong></div>
+            <div class="gh-badge">PUBLIC REPO</div>
+          </div>
+          <div class="gh-stat-row">
+            <div id="s3-num">0+</div>
+            <div class="gh-stat-txt">Organized AI Editing<br />Skills in One Place</div>
+          </div>
+          <div class="gh-tags">
+            <span class="gh-tag">hyperframes</span>
+            <span class="gh-tag">gsap</span>
+            <span class="gh-tag">ffmpeg</span>
+            <span class="gh-tag">vardaan-fx</span>
+            <span class="gh-tag">vardaan-sound</span>
+          </div>
+        </div>
+
+        <!-- Scene 4: Folder Walkthrough -->
+        <div class="card-light abs" id="s4-tree">
+          <div class="win-bar">
+            <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
+            <span class="win-path">vardaan / skills /</span>
+          </div>
+          <div class="f-row" id="fr1"><span>/ vardaan-director</span><span class="f-meta">full pipeline</span></div>
+          <div class="f-row" id="fr2"><span>/ vardaan-reels</span><span class="f-meta">9:16 vertical</span></div>
+          <div class="f-row" id="fr3"><span>/ vardaan-fx</span><span class="f-meta">GSAP motion</span></div>
+          <div class="f-row" id="fr4"><span>/ vardaan-sound</span><span class="f-meta">SFX + -14 LUFS</span></div>
+          <div id="s4-file-pill">OPENED: skills/vardaan-fx/SKILL.md</div>
+        </div>
+
+        <!-- Scene 5: AI Demonstration -->
+        <div class="card-light abs" id="s5-prompt">
+          <div style="font-family:var(--mk-mono); font-size:20px; font-weight:700; color:var(--mk-accent); margin-bottom:12px;">AI TASK PROMPT</div>
+          <div id="s5-typed"></div><span id="s5-caret"></span>
+        </div>
+        <div class="card-light abs" id="s5-run">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:28px; font-weight:700;">Executing VARDAN Skills</span>
+            <span id="s5-pct">0%</span>
+          </div>
+          <div id="s5-prog-track"><div id="s5-prog-fill"></div></div>
+          <div style="font-family:var(--mk-mono); font-size:21px; color:var(--mk-muted);">Applying motionkit + synced SFX + QA...</div>
+        </div>
+
+        <!-- Scene 6: Results Showcase -->
+        <div class="card-light abs" id="s6-res">
+          <div style="font-family:var(--mk-mono); font-size:22px; font-weight:700; color:var(--mk-mint); margin-bottom:18px;">OUTPUT DELIVERED</div>
+          <div class="res-row" id="rr1"><span>Video Editing</span><span class="res-tag">1080x1920 30fps</span></div>
+          <div class="res-row" id="rr2"><span>Motion Graphics</span><span class="res-tag">GSAP Timeline</span></div>
+          <div class="res-row" id="rr3"><span>Transitions</span><span class="res-tag">3D Tilt + Flash</span></div>
+          <div class="res-row" id="rr4"><span>Sound Design</span><span class="res-tag">0ms SFX · -14 LUFS</span></div>
+        </div>
+
+        <!-- Scene 7: CTA -->
+        <div class="av-wrap" id="s7-av">
+          <div class="av-ring" id="s7-ring"></div>
+          <img src="avatar.jpg" alt="Creator Avatar" />
+        </div>
+        <div class="abs" id="s7-brand">
+          <div id="s7-logo">VARDAN</div>
+          <div id="s7-sub">github.com / vardaan</div>
+        </div>
+        <div class="abs" id="s7-cta">COMMENT "VARDAN"</div>
+        <div class="card-light abs" id="s7-card">
+          <div>01 &nbsp;GitHub Repository Link</div>
+          <div>02 &nbsp;Step-by-Step Setup Process</div>
+          <div style="color:var(--mk-mint);">03 &nbsp;Let's build something crazy with AI!</div>
+        </div>
+
+        <!-- Cursor + Ripple -->
+        <svg class="abs" id="cursor" viewBox="0 0 64 64">
+          <path d="M12 6 L12 50 L23 39 L31 56 L38 53 L30 36 L46 36 Z" fill="#12131a" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" />
+        </svg>
+        <div class="abs" id="ripple"></div>
+
+        <!-- English Kinetic Captions inside top half -->
+        <div class="mk-caps" id="caps"></div>
+        <div class="mk-flash" id="flash"></div>
+      </div>
+
+      <div id="split-line"></div>
+      <!-- Bottom half (y: 960..1920) intentionally empty for user's talking-head video -->
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const MK = MotionKit(tl, { fps: 30 });
+
+      MK.drift("#b1", 60, 40, 77.5);
+      MK.drift("#b2", -65, -45, 77.5);
+      MK.grain("#grain", 77.5);
+
+      /* ===== SCENE 1: HOOK (0.0 - 17.4s) ===== */
+      MK.popIn("#s1-pill", 0.25);
+      MK.slam("#s1-hero", 0.55);
+      MK.out("#s1-hero", 3.20);
+      MK.blurRise("#s1-sub", 3.55);
+      MK.chipIn("#s1-c1", 12.85); MK.draw("#s1t1", 13.00, 0.22, 30);
+      MK.chipIn("#s1-c2", 14.05); MK.draw("#s1t2", 14.20, 0.22, 30);
+      MK.chipIn("#s1-c3", 15.30); MK.draw("#s1t3", 15.45, 0.22, 30);
+      MK.out("#s1-pill", 17.20);
+      MK.out("#s1-sub", 17.20);
+      MK.out("#s1-c1", 17.25); MK.out("#s1-c2", 17.28); MK.out("#s1-c3", 17.30);
+
+      /* ===== SCENE 2: INTRODUCTION (17.4 - 23.7s) ===== */
+      MK.flash("#flash", 17.45);
+      MK.popIn("#s2-av", 17.55, { scale: 0.7 });
+      tl.to("#s2-ring", { rotation: 120, duration: 6.0, ease: "none" }, 17.55);
+      MK.cardIn("#s2-card", 18.60, 50);
+      MK.popIn("#s2-name", 22.10, { scale: 0.75 });
+      MK.out("#s2-av", 23.55);
+      MK.out("#s2-card", 23.60);
+
+      /* ===== SCENE 3: GITHUB REVEAL (23.7 - 32.3s) ===== */
+      MK.flash("#flash", 23.75);
+      MK.tiltIn("#s3-repo", 23.85);
+      MK.counter("#s3-num", 0, 40, 27.60, 1.5, (v) => Math.round(v) + "+");
+      MK.out("#s3-repo", 32.15);
+
+      /* ===== SCENE 4: FOLDER WALKTHROUGH (32.3 - 42.8s) ===== */
+      MK.tiltIn("#s4-tree", 32.45);
+      ["#fr1", "#fr2", "#fr3", "#fr4"].forEach((f, i) => MK.blurRise(f, 32.85 + i * 0.3));
+      MK.click("#cursor", "#ripple", "#fr3", 37.20, { x: 460, y: 390 });
+      tl.to("#fr3", { backgroundColor: "rgba(67,83,255,0.12)", borderColor: "rgba(67,83,255,0.65)", duration: 0.2 }, 37.50);
+      MK.blurRise("#s4-file-pill", 37.65);
+      MK.out("#s4-tree", 42.65);
+      tl.to("#cursor", { opacity: 0, duration: 0.2 }, 42.65);
+
+      /* ===== SCENE 5: AI DEMONSTRATION (42.8 - 54.0s) ===== */
+      MK.flash("#flash", 42.85);
+      MK.blurRise("#s5-prompt", 43.00);
+      MK.blink("#s5-caret", 43.10, 24, 0.4);
+      MK.type("#s5-typed", '> "Build a 9:16 reel with vardaan-reels + vardaan-fx"', 43.60, 0.055);
+      MK.tiltIn("#s5-run", 48.85);
+      tl.fromTo("#s5-prog-fill", { scaleX: 0 }, { scaleX: 1, duration: 3.6, ease: "power2.inOut" }, 49.30);
+      MK.counter("#s5-pct", 0, 100, 49.30, 3.6, (v) => Math.round(v) + "%");
+      MK.out("#s5-prompt", 53.85);
+      MK.out("#s5-run", 53.90);
+
+      /* ===== SCENE 6: RESULTS SHOWCASE (54.0 - 63.8s) ===== */
+      MK.flash("#flash", 54.05);
+      MK.tiltIn("#s6-res", 54.15);
+      ["#rr1", "#rr2", "#rr3", "#rr4"].forEach((r, i) => MK.chipIn(r, 55.85 + i * 1.0));
+      MK.out("#s6-res", 63.65);
+
+      /* ===== SCENE 7: CTA (63.8 - 77.5s) ===== */
+      MK.flash("#flash", 63.85);
+      MK.popIn("#s7-av", 63.95, { scale: 0.7 });
+      tl.to("#s7-ring", { rotation: 220, duration: 13.5, ease: "none" }, 63.95);
+      MK.blurRise("#s7-brand", 64.25);
+      MK.popIn("#s7-cta", 66.20);
+      MK.blurRise("#s7-card", 68.50);
+
+      /* ===== ENGLISH KINETIC CAPTIONS (Synced to 7-scene VO) ===== */
+      const WORDS = [
+        ["AI", 0.25, 0.7], ["can", 0.7, 1.1], ["do", 1.1, 1.5], ["ANYTHING", 1.5, 2.2], ["today...", 2.2, 2.88],
+        ["What", 3.10, 3.7], ["if", 3.7, 4.2], ["I", 4.2, 4.7], ["built", 4.7, 5.4], ["a", 5.4, 5.8], ["complete", 5.8, 6.6],
+        ["EDITING", 6.6, 7.5], ["TOOLKIT", 7.5, 8.6], ["for", 8.6, 9.2], ["AI", 9.2, 10.0],
+        ["to", 10.0, 10.6], ["deliver", 10.6, 11.4], ["PRO", 11.4, 12.1], ["WORK?", 12.1, 12.60],
+        ["Video", 12.85, 13.5], ["EDITING,", 13.5, 14.3], ["Motion", 14.3, 15.0], ["GRAPHICS,", 15.0, 15.8], ["Sound", 15.8, 16.5], ["DESIGN!", 16.5, 17.18],
+
+        ["To", 17.53, 18.3], ["make", 18.3, 19.0], ["this", 19.0, 19.6], ["possible,", 19.6, 20.4],
+        ["I", 20.4, 20.9], ["built", 20.9, 21.6], ["a", 21.6, 22.0], ["repo", 22.0, 22.7], ["called", 22.7, 23.1], ["VARDAN.", 23.1, 23.52],
+
+        ["Check", 23.84, 24.4], ["out", 24.4, 25.0], ["its", 25.0, 25.5], ["GITHUB", 25.5, 26.41],
+        ["Over", 26.61, 27.3], ["40+", 27.3, 28.4], ["AI", 28.4, 29.0], ["SKILLS", 29.0, 30.2], ["organized", 30.2, 31.4], ["together.", 31.4, 32.12],
+
+        ["Different", 32.44, 33.2], ["SKILLS", 33.2, 34.3], ["for", 34.3, 35.0], ["every", 35.0, 35.7], ["TASK.", 35.7, 36.45],
+        ["Every", 36.65, 37.3], ["FOLDER", 37.3, 38.4], ["has", 38.4, 39.0], ["a", 39.0, 39.6], ["clear", 39.6, 40.5], ["PURPOSE", 40.5, 41.6], ["inside.", 41.6, 42.64],
+
+        ["Let's", 42.96, 43.8], ["see", 43.8, 44.8], ["how", 44.8, 45.8], ["it", 45.8, 46.6], ["ACTUALLY", 46.6, 47.8], ["works.", 47.8, 48.66],
+        ["Give", 48.86, 49.5], ["AI", 49.5, 50.2], ["a", 50.2, 50.8], ["TASK", 50.8, 51.8], ["with", 51.8, 52.5], ["VARDAN", 52.5, 53.2], ["skills!", 53.2, 53.77],
+
+        ["Look", 54.12, 54.6], ["at", 54.6, 55.1], ["the", 55.1, 55.4], ["RESULT!", 55.4, 55.71],
+        ["Editing,", 55.89, 57.0], ["MOTION,", 57.0, 58.2], ["Transitions,", 58.2, 59.8], ["SOUND", 59.8, 61.2], ["design", 61.2, 62.5], ["all", 62.5, 63.1], ["done!", 63.1, 63.58],
+
+        ["Want", 63.93, 64.6], ["to", 64.6, 65.2], ["explore?", 65.2, 65.9], ["COMMENT", 65.9, 66.9], ["VARDAN!", 66.9, 67.86],
+        ["I'll", 68.08, 68.8], ["share", 68.8, 69.6], ["the", 69.6, 70.2], ["GITHUB", 70.2, 71.2], ["link", 71.2, 72.0], ["&", 72.0, 72.5], ["SETUP", 72.5, 73.6], ["guide.", 73.6, 74.4],
+        ["Build", 74.4, 75.0], ["something", 75.0, 75.6], ["CRAZY!", 75.6, 76.16]
+      ];
+      MK.captions({ words: WORDS, container: "#caps", end: 76.8, max: 3 });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

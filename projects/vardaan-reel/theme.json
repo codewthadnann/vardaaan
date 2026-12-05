@@ -1,0 +1,16 @@
+{
+  "name": "VARDAN Dark Neon",
+  "mood": "tech",
+  "css": {
+    "bg": "#04080f",
+    "text": "#f2f7ff",
+    "muted": "rgba(242, 247, 255, 0.80)",
+    "accent": "#1ec8ff",
+    "accent2": "#2e7bff",
+    "mint": "#3ef0b0",
+    "red": "#ff4a5a",
+    "display": "\"Inter Tight\", sans-serif",
+    "serif": "\"Instrument Serif\", serif",
+    "mono": "\"JetBrains Mono\", monospace"
+  }
+}

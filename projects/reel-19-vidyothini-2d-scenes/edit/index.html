@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Vidyothini 2D Animated Scenes</title>
+    <script src="gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Inter";
+        src: url("assets/fonts/InterTight.ttf") format("truetype");
+        font-weight: 100 900;
+        font-style: normal;
+      }
+      :root {
+        --ground: #0a0910;
+        --ink: #ffffff;
+        --accent: #ff9f2e;
+        --accent-hot: #ff453a;
+        --accent-cyan: #38bdf8;
+        --font-main: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      .scene-clip {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        z-index: 1;
+      }
+      .scene-inner {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .scene-svg {
+        width: 1080px;
+        height: 1920px;
+        display: block;
+      }
+      #vignette {
+        position: absolute;
+        inset: 0;
+        z-index: 8;
+        pointer-events: none;
+        background: radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.65) 100%);
+      }
+      #captions-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        pointer-events: none;
+      }
+      .cap-clip {
+        position: absolute;
+        left: 90px;
+        right: 90px;
+        bottom: 320px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .cap-inner {
+        text-align: center;
+        font-family: var(--font-main);
+        font-size: 56px;
+        font-weight: 800;
+        line-height: 1.24;
+        color: var(--ink);
+        text-shadow: 0 4px 16px rgba(0, 0, 0, 0.95), 0 2px 4px rgba(0, 0, 0, 0.95);
+        opacity: 0;
+      }
+      .cap-inner.big { font-size: 70px; }
+      .cap-inner .hl { color: var(--accent); }
+      .cap-inner .hot { color: var(--accent-hot); }
+      .cap-inner .cy { color: var(--accent-cyan); }
+      .cap-inner .pill {
+        display: inline-block;
+        background: rgba(15, 10, 12, 0.85);
+        border: 3px solid rgba(255, 69, 58, 0.75);
+        padding: 12px 30px;
+        border-radius: 20px;
+      }
+      #outro-clip {
+        position: absolute;
+        inset: 0;
+        z-index: 30;
+        background: #000000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 100px;
+      }
+      #outro-inner {
+        text-align: center;
+        font-family: var(--font-main);
+        font-size: 64px;
+        font-weight: 900;
+        line-height: 1.24;
+        letter-spacing: 0.03em;
+        color: #ffffff;
+        text-transform: uppercase;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="87.01" data-width="1080" data-height="1920">
+      <audio id="master-audio" src="assets/audio_mix.wav" data-start="0" data-duration="87.01"></audio>
+
+      <!-- SCENE 1: 2D Scientist + Glowing Monitor & Bubbling Flask (0.00 - 4.98s) -->
+      <div id="sc-01" class="clip scene-clip" data-start="0" data-duration="4.98" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc-01-in" class="scene-inner" style="background: radial-gradient(circle at 50% 48%, #102a43 0%, #070912 75%);">
+          <svg class="scene-svg" viewBox="0 0 1080 1920">
+            <defs>
+              <radialGradient id="g-s1" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <circle cx="540" cy="780" r="420" fill="url(#g-s1)" />
+            <!-- Lab Desk -->
+            <rect id="s1-desk" x="140" y="1060" width="800" height="36" rx="14" fill="#334155" stroke="#1e293b" stroke-width="6" />
+            <!-- 2D Monitor -->
+            <g id="s1-monitor" transform="translate(260, 560)">
+              <rect x="0" y="0" width="560" height="380" rx="28" fill="#1e293b" stroke="#475569" stroke-width="10" />
+              <rect x="24" y="24" width="512" height="332" rx="16" fill="#0f172a" />
+              <rect x="240" y="380" width="80" height="120" fill="#475569" />
+              <rect x="180" y="485" width="200" height="20" rx="10" fill="#64748b" />
+              <path id="s1-wave" d="M55,280 Q130,270 170,170 T260,110 T350,220 T450,90 L505,270" fill="none" stroke="#ff9f2e" stroke-width="10" stroke-linecap="round" />
+              <circle id="s1-dot1" cx="260" cy="110" r="14" fill="#38bdf8" />
+              <circle id="s1-dot2" cx="450" cy="90" r="14" fill="#ff453a" />
+            </g>
+            <!-- Bubbling Flask -->
+            <g transform="translate(760, 820)">
+              <g id="s1-flask">
+                <path d="M40,0 L80,0 L80,75 L135,210 Q145,235 120,240 L0,240 Q-25,235 -15,210 L40,75 Z" fill="#1e3a5f" stroke="#94a3b8" stroke-width="8" />
+                <path d="M5,165 L115,165 L132,212 Q140,232 118,236 L2,236 Q-20,232 -12,212 Z" fill="#2ecc71" opacity="0.85" />
+                <circle id="s1-bub1" cx="45" cy="145" r="10" fill="#a7f3d0" />
+                <circle id="s1-bub2" cx="75" cy="120" r="14" fill="#a7f3d0" />
+              </g>
+            </g>
+            <!-- Orbiting Atom -->
+            <g id="s1-atom" transform="translate(220, 460)">
+              <ellipse cx="0" cy="0" rx="90" ry="34" fill="none" stroke="#38bdf8" stroke-width="5" transform="rotate(30)" />
+              <ellipse cx="0" cy="0" rx="90" ry="34" fill="none" stroke="#ff9f2e" stroke-width="5" transform="rotate(-30)" />
+              <circle cx="0" cy="0" r="16" fill="#ff453a" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 2: 6-Day Programme & Orbiting Tools (4.98 - 9.80s) -->
+      <div id="sc-02" class="clip scene-clip" data-start="4.98" data-duration="4.82" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc-02-in" class="scene-inner" style="background: radial-gradient(circle at 50% 48%, #2b133d 0%, #090612 75%);">
+          <svg class="scene-svg" viewBox="0 0 1080 1920">
+            <circle id="s2-ring" cx="540" cy="760" r="360" fill="none" stroke="#ff9f2e" stroke-width="6" stroke-dasharray="18 14" opacity="0.55" />
+            <g id="s2-center">
+              <circle cx="540" cy="760" r="240" fill="#1e1b4b" stroke="#ff9f2e" stroke-width="10" />
+              <text x="540" y="750" text-anchor="middle" fill="#ff9f2e" font-family="Inter, sans-serif" font-size="140" font-weight="900">6 DAYS</text>
+              <text x="540" y="830" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="38" font-weight="800">DATA ANALYSIS</text>
+            </g>
+            <!-- 6 Orbiting Nodes -->
+            <g id="s2-nodes">
+              <g id="s2-n1"><circle cx="540" cy="390" r="56" fill="#2563eb" stroke="#ffffff" stroke-width="6" /><text x="540" y="402" text-anchor="middle" fill="#fff" font-family="Inter, sans-serif" font-size="28" font-weight="900">PXRD</text></g>
+              <g id="s2-n2"><circle cx="860" cy="575" r="56" fill="#ff453a" stroke="#ffffff" stroke-width="6" /><text x="860" y="587" text-anchor="middle" fill="#fff" font-family="Inter, sans-serif" font-size="28" font-weight="900">FTIR</text></g>
+              <g id="s2-n3"><circle cx="860" cy="945" r="56" fill="#ff9f2e" stroke="#ffffff" stroke-width="6" /><text x="860" y="957" text-anchor="middle" fill="#000" font-family="Inter, sans-serif" font-size="28" font-weight="900">TGA</text></g>
+              <g id="s2-n4"><circle cx="540" cy="1130" r="56" fill="#10b981" stroke="#ffffff" stroke-width="6" /><text x="540" y="1142" text-anchor="middle" fill="#fff" font-family="Inter, sans-serif" font-size="28" font-weight="900">NMR</text></g>
+              <g id="s2-n5"><circle cx="220" cy="945" r="56" fill="#06b6d4" stroke="#ffffff" stroke-width="6" /><text x="220" y="957" text-anchor="middle" fill="#000" font-family="Inter, sans-serif" font-size="28" font-weight="900">VINA</text></g>
+              <g id="s2-n6"><circle cx="220" cy="575" r="56" fill="#8b5cf6" stroke="#ffffff" stroke-width="6" /><text x="220" y="587" text-anchor="middle" fill="#fff" font-family="Inter, sans-serif" font-size="28" font-weight="900">FIGS</text></g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 3: Real Vidyothini Logo + Tumkur University Pillars (9.80 - 17.89s) -->
+      <div id="sc-03" class="clip scene-clip" data-start="9.80" data-duration="8.09" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc-03-in" class="scene-inner" style="background: radial-gradient(circle at 50% 42%, #1d2d44 0%, #080b14 78%);">
+          <svg class="scene-svg" viewBox="0 0 1080 1920">
+            <g id="s3-logo-grp">
+              <circle cx="540" cy="560" r="290" fill="#ffffff" opacity="0.96" stroke="#ff9f2e" stroke-width="12" />
+              <image href="assets/vidyothini-logo.png" x="315" y="390" width="450" height="340" preserveAspectRatio="xMidYMid meet" />
+            </g>
+            <!-- University Columns & Pediment -->
+            <g transform="translate(210, 910)">
+              <g id="s3-uni">
+                <polygon points="330,0 660,110 0,110" fill="#ff9f2e" stroke="#b45309" stroke-width="8" />
+                <rect x="40" y="110" width="60" height="190" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="6" />
+                <rect x="190" y="110" width="60" height="190" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="6" />
+                <rect x="410" y="110" width="60" height="190" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="6" />
+                <rect x="560" y="110" width="60" height="190" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="6" />
+                <rect x="0" y="300" width="660" height="36" rx="10" fill="#94a3b8" />
+                <text x="330" y="215" text-anchor="middle" fill="#ff9f2e" font-family="Inter, sans-serif" font-size="34" font-weight="900">TUMKUR</text>
+                <text x="330" y="255" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="28" font-weight="800">CHEMISTRY</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 4: 6 Important Areas (17.89 - 22.12s) -->
+      <div id="sc-04" class="clip scene-clip" data-start="17.89" data-duration="4.23" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc-04-in" class="scene-inner" style="background: radial-gradient(circle at 50% 48%, #4a150b 0%, #0b0608 75%);">
+          <svg class="scene-svg" viewBox="0 0 1080 1920">
+            <circle id="s4-ring" cx="540" cy="760" r="320" fill="none" stroke="#ff453a" stroke-width="14" stroke-dasharray="40 24" />
+            <text id="s4-num" x="540" y="830" text-anchor="middle" fill="#ff9f2e" font-family="Inter, sans-serif" font-size="320" font-weight="900">6</text>
+            <text id="s4-sub" x="540" y="950" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="54" font-weight="900">RESEARCH AREAS</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 5: PXRD X-Ray Tube & Crystal Lattice (22.12 - 25.45s) -->
+      <div id="sc-05" class="clip scene-clip" data-start="22.12" data-duration="3.33" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc-05-in" class="scene-inner" style="background: radial-gradient(circle at 50% 48%, #102542 0%, #060913 76%);">
+          <svg class="scene-svg" viewBox="0 0 1080 1920">
+            <!-- X-Ray Emitter -->
+            <rect x="120" y="540" width="160" height="90" rx="18" fill="#475569" stroke="#94a3b8" stroke-width="6" />
+            <!-- Glowing X-Ray Beam -->
+            <line id="s5-beam1" x1="280" y1="585" x2="540" y2="740" stroke="#38bdf8" stroke-width="14" stroke-linecap="round" />
+            <line id="s5-beam2" x1="540" y1="740" x2="860" y2="540" stroke="#ff9f2e" stroke-width="12" stroke-linecap="round" stroke-dasharray="20 12" />
+            <!-- 2D Crystal Lattice Cube -->
+            <g id="s5-crystal" transform="translate(540, 740)">
+              <polygon points="0,-110 100,-55 100,55 0,110 -100,55 -100,-55" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="8" />
+              <line x1="0" y1="-110" x2="0" y2="110" stroke="#38bdf8" stroke-width="5" />
+              <line x1="-100" y1="-55" x2="100" y2="55" stroke="#38bdf8" stroke-width="5" />
+              <circle cx="0" cy="0" r="18" fill="#ff9f2e" />
+            </g>
+            <!-- Bragg Peaks below -->
+            <path id="s5-peaks" d="M160,1180 L300,1180 L325,1030 L350,1180 L480,1180 L515,940 L550,1180 L690,1180 L720,1010 L750,1180 L920,1180" fill="none" stroke="#ff453a" stroke-width="10" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 6: Optical Prism & FTIR / UV-Vis / XPS Waves (25.45 - 29.98s) -->
+      <div id="sc-06" class="clip scene-clip" data-start="25.45" data-duration="4.53" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc-06-in" class="scene-inner" style="background: radial-gradient(circle at 50% 48%, #1e1638 0%, #07060f 76%);">
+          <svg class="scene-svg" viewBox="0 0 1080 1920">
+            <line id="s6-in" x1="100" y1="680" x2="430" y2="620" stroke="#ffffff" stroke-width="14" stroke-linecap="round" />
+            <line id="s6-b1" x1="590" y1="610" x2="960" y2="480" stroke="#ff453a" stroke-width="12" />
+            <line id="s6-b2" x1="600" y1="640" x2="960" y2="640" stroke="#ff9f2e" stroke-width="12" />
+            <line id="s6-b3" x1="610" y1="670" x2="960" y2="800" stroke="#38bdf8" stroke-width="12" />
+            <polygon id="s6-prism" points="520,440 690,740 350,740" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" />
+            <path id="s6-spec" d="M160,1150 C250,1150 280,960 360,960 C440,960 470,1160 560,1160 C650,1160 690,990 770,990 C840,990 880,1150 930,1150" fill="none" stroke="#ff9f2e" stroke-width="12" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 7: Thermal Furnace & Flames (TGA / DTA / DSC / DTG) (29.98 - 35.57s) -->
+      <div id="sc-07" class="clip scene-clip" data-start="29.98" data-duration="5.59" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc-07-in" class="scene-inner" style="background: radial-gradient(circle at 50% 52%, #3b1706 0%, #090608 76%);">
+          <svg class="scene-svg" viewBox="0 0 1080 1920">
+            <g id="s7-flames" transform="translate(540, 1060)">
+              <path d="M-120,0 C-170,-180 -65,-340 0,-440 C65,-340 170,-180 120,0 Z" fill="#ff4d12" />
+              <path d="M-75,0 C-105,-120 -35,-230 0,-310 C35,-230 105,-120 75,0 Z" fill="#ffb829" />
+              <path d="M-40,0 C-50,-70 -18,-135 0,-185 C18,-135 50,-70 40,0 Z" fill="#fff7cc" />
+            </g>
+            <path id="s7-crucible" d="M380,680 L700,680 L650,860 L430,860 Z" fill="#475569" stroke="#cbd5e1" stroke-width="8" />
+            <path id="s7-tga" d="M180,1120 L380,1125 Q470,1135 530,1220 T720,1290 L900,1295" fill="none" stroke="#38bdf8" stroke-width="12" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 8: TopSpin NMR Magnet & Multiplet (35.57 - 39.01s) -->
+      <div id="sc-08" class="clip scene-clip" data-start="35.57" data-duration="3.44" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc-08-in" class="scene-inner" style="background: radial-gradient(circle at 50% 48%, #0d3b2e 0%, #050c0a 76%);">
+          <svg class="scene-svg" viewBox="0 0 1080 1920">
+            <g transform="translate(360, 440)">
+              <g id="s8-mag">
+                <rect x="0" y="60" width="360" height="440" rx="40" fill="#1e293b" stroke="#2ecc71" stroke-width="10" />
+                <ellipse cx="180" cy="60" rx="180" ry="44" fill="#334155" stroke="#2ecc71" stroke-width="8" />
+                <rect id="s8-probe" x="155" y="-50" width="50" height="120" rx="12" fill="#ff9f2e" />
+                <circle id="s8-pulse" cx="180" cy="280" r="95" fill="none" stroke="#38bdf8" stroke-width="6" stroke-dasharray="14 10" />
+              </g>
+            </g>
+            <path id="s8-nmr" d="M150,1220 L310,1220 L325,1040 L340,1220 L355,960 L370,1220 L385,1040 L400,1220 L580,1220 L595,910 L610,1220 L625,1010 L640,1220 L930,1220" fill="none" stroke="#2ecc71" stroke-width="10" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 9: AutoDock Vina Protein Pocket & Ligand (39.01 - 43.07s) -->
+      <div id="sc-09" class="clip scene-clip" data-start="39.01" data-duration="4.06" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc-09-in" class="scene-inner" style="background: radial-gradient(circle at 50% 48%, #0c2d48 0%, #050a14 76%);">
+          <svg class="scene-svg" viewBox="0 0 1080 1920">
+            <!-- Protein Binding Pocket -->
+            <path d="M180,620 Q360,400 580,470 T890,660 Q930,960 710,1080 T260,1020 Q120,840 180,620 Z" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="12" />
+            <!-- Docking Ligand -->
+            <g transform="translate(540, 760)">
+              <g id="s9-ligand">
+                <polygon points="0,-130 112,-65 112,65 0,130 -112,65 -112,-65" fill="rgba(255,159,46,0.3)" stroke="#ff9f2e" stroke-width="12" />
+                <circle cx="0" cy="-130" r="22" fill="#ff453a" />
+                <circle cx="112" cy="65" r="22" fill="#38bdf8" />
+                <circle cx="-112" cy="65" r="22" fill="#2ecc71" />
+              </g>
+            </g>
+            <line x1="340" y1="640" x2="430" y2="700" stroke="#ff9f2e" stroke-width="6" stroke-dasharray="14 10" />
+            <line x1="650" y1="825" x2="760" y2="870" stroke="#38bdf8" stroke-width="6" stroke-dasharray="14 10" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 10: Publication-Quality Figure Canvas (43.07 - 47.10s) -->
+      <div id="sc-10" class="clip scene-clip" data-start="43.07" data-duration="4.03" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc-10-in" class="scene-inner" style="background: radial-gradient(circle at 50% 48%, #1f2937 0%, #090b10 76%);">
+          <svg class="scene-svg" viewBox="0 0 1080 1920">
+            <rect id="s10-card" x="170" y="470" width="740" height="680" rx="28" fill="#f8fafc" stroke="#38bdf8" stroke-width="10" />
+            <rect x="215" y="520" width="310" height="240" rx="14" fill="#e2e8f0" />
+            <path id="s10-line" d="M240,720 L310,610 L380,650 L495,555" fill="none" stroke="#2563eb" stroke-width="12" stroke-linecap="round" />
+            <rect x="555" y="520" width="310" height="240" rx="14" fill="#e2e8f0" />
+            <rect id="s10-bar1" x="605" y="610" width="46" height="120" fill="#ff453a" rx="6" />
+            <rect id="s10-bar2" x="685" y="560" width="46" height="170" fill="#10b981" rx="6" />
+            <rect id="s10-bar3" x="765" y="590" width="46" height="140" fill="#ff9f2e" rx="6" />
+            <rect x="215" y="795" width="650" height="300" rx="14" fill="#0f172a" />
+            <text id="s10-dpi" x="540" y="965" text-anchor="middle" fill="#ff9f2e" font-family="Inter, sans-serif" font-size="62" font-weight="900">300+ DPI READY</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 11: 75% Hands-On Flask vs 25% Theory Book (47.10 - 55.12s) -->
+      <div id="sc-11" class="clip scene-clip" data-start="47.10" data-duration="8.02" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc-11-in" class="scene-inner" style="background: radial-gradient(circle at 50% 48%, #103240 0%, #070b12 76%);">
+          <svg class="scene-svg" viewBox="0 0 1080 1920">
+            <text x="360" y="560" text-anchor="middle" fill="#ff9f2e" font-family="Inter, sans-serif" font-size="170" font-weight="900">75%</text>
+            <text x="360" y="640" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="44" font-weight="800">HANDS-ON</text>
+            <text x="770" y="560" text-anchor="middle" fill="#38bdf8" font-family="Inter, sans-serif" font-size="110" font-weight="900">25%</text>
+            <text x="770" y="640" text-anchor="middle" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="38" font-weight="800">THEORY</text>
+            <!-- Ratio Bar -->
+            <rect x="140" y="740" width="800" height="72" rx="36" fill="#1e293b" stroke="#475569" stroke-width="6" />
+            <rect id="s11-bar" x="146" y="746" width="590" height="60" rx="30" fill="#ff9f2e" />
+            <!-- Checkmarks -->
+            <text x="540" y="960" text-anchor="middle" fill="#2ecc71" font-family="Inter, sans-serif" font-size="52" font-weight="900">✓ LIVE PRACTICAL EXPOSURE</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 12: Google Meet & Dec 7-12 Calendar (55.12 - 63.97s) -->
+      <div id="sc-12" class="clip scene-clip" data-start="55.12" data-duration="8.85" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc-12-in" class="scene-inner" style="background: radial-gradient(circle at 50% 48%, #102a43 0%, #070912 76%);">
+          <svg class="scene-svg" viewBox="0 0 1080 1920">
+            <g id="s12-card">
+              <rect x="200" y="450" width="680" height="620" rx="40" fill="#1e293b" stroke="#38bdf8" stroke-width="10" />
+              <rect x="200" y="450" width="680" height="145" rx="40" fill="#ff453a" />
+              <text x="540" y="545" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="56" font-weight="900">DECEMBER 2026</text>
+              <text id="s12-dates" x="540" y="750" text-anchor="middle" fill="#ff9f2e" font-family="Inter, sans-serif" font-size="130" font-weight="900">7 – 12</text>
+              <text id="s12-time" x="540" y="870" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="54" font-weight="800">6:00 PM – 8:00 PM IST</text>
+              <text id="s12-meet" x="540" y="990" text-anchor="middle" fill="#2ecc71" font-family="Inter, sans-serif" font-size="44" font-weight="900">● ONLINE VIA GOOGLE MEET</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 13: ₹750 / $15 USD & 5th Dec Stamp (63.97 - 71.93s) -->
+      <div id="sc-13" class="clip scene-clip" data-start="63.97" data-duration="7.96" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc-13-in" class="scene-inner" style="background: radial-gradient(circle at 50% 48%, #3b1706 0%, #090608 76%);">
+          <svg class="scene-svg" viewBox="0 0 1080 1920">
+            <g id="s13-coin">
+              <circle cx="540" cy="670" r="240" fill="#f59e0b" stroke="#fef08a" stroke-width="14" />
+              <text x="540" y="720" text-anchor="middle" fill="#1e1b4b" font-family="Inter, sans-serif" font-size="140" font-weight="900">₹750</text>
+              <text x="540" y="810" text-anchor="middle" fill="#1e1b4b" font-family="Inter, sans-serif" font-size="48" font-weight="900">OR $15 USD</text>
+            </g>
+            <g id="s13-stamp">
+              <rect x="210" y="980" width="660" height="120" rx="24" fill="#ff453a" stroke="#ffffff" stroke-width="6" />
+              <text x="540" y="1058" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="46" font-weight="900">LAST DATE: 5TH DEC 2026</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 14: UG/PG Students, Scholars, Postdocs, Faculty & Scientists (71.93 - 81.98s) -->
+      <div id="sc-14" class="clip scene-clip" data-start="71.93" data-duration="10.05" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc-14-in" class="scene-inner" style="background: radial-gradient(circle at 50% 48%, #1e1b4b 0%, #070710 76%);">
+          <svg class="scene-svg" viewBox="0 0 1080 1920">
+            <!-- Graduation Cap -->
+            <g id="s14-cap">
+              <polygon points="540,410 790,515 540,620 290,515" fill="#ff9f2e" stroke="#ffffff" stroke-width="8" />
+              <rect x="400" y="575" width="280" height="80" rx="16" fill="#d97706" />
+            </g>
+            <!-- Audience Pills -->
+            <text id="s14-t1" x="540" y="780" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="54" font-weight="900">UG &amp; PG STUDENTS</text>
+            <text id="s14-t2" x="540" y="880" text-anchor="middle" fill="#38bdf8" font-family="Inter, sans-serif" font-size="54" font-weight="900">RESEARCH SCHOLARS &amp; POSTDOCS</text>
+            <text id="s14-t3" x="540" y="980" text-anchor="middle" fill="#ff9f2e" font-family="Inter, sans-serif" font-size="54" font-weight="900">FACULTY &amp; R&amp;D SCIENTISTS</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 15: Real Vidyothini Logo Finale (81.98 - 85.81s) -->
+      <div id="sc-15" class="clip scene-clip" data-start="81.98" data-duration="3.83" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc-15-in" class="scene-inner" style="background: radial-gradient(circle at 50% 48%, #1d2d44 0%, #060810 76%);">
+          <svg class="scene-svg" viewBox="0 0 1080 1920">
+            <g id="s15-logo">
+              <circle cx="540" cy="690" r="300" fill="#ffffff" stroke="#ff9f2e" stroke-width="14" />
+              <image href="assets/vidyothini-logo.png" x="300" y="510" width="480" height="360" preserveAspectRatio="xMidYMid meet" />
+            </g>
+            <text id="s15-cta" x="540" y="1090" text-anchor="middle" fill="#ff9f2e" font-family="Inter, sans-serif" font-size="58" font-weight="900">REGISTER NOW</text>
+          </svg>
+        </div>
+      </div>
+
+      <div id="vignette"></div>
+
+      <!-- Bold Animated Subtitles -->
+      <div id="captions-layer" data-track-kind="captions">
+        <div id="cap-1" class="clip cap-clip" data-start="0.20" data-duration="4.48" data-track-index="2">
+          <div id="cap-1-in" class="cap-inner">Upgrade your <span class="hl">scientific research</span> &amp; software tools</div>
+        </div>
+        <div id="cap-2" class="clip cap-clip" data-start="4.98" data-duration="4.67" data-track-index="2">
+          <div id="cap-2-in" class="cap-inner"><span class="hl">Advanced Scientific</span> Data Analysis Programme</div>
+        </div>
+        <div id="cap-3" class="clip cap-clip" data-start="9.80" data-duration="7.69" data-track-index="2">
+          <div id="cap-3-in" class="cap-inner"><span class="hl">Vidyothini Edutech</span> × Chemistry &amp; IQAC, Tumkur University</div>
+        </div>
+        <div id="cap-4" class="clip cap-clip" data-start="17.89" data-duration="3.93" data-track-index="2">
+          <div id="cap-4-in" class="cap-inner big"><span class="hot">6 Important Areas</span> of Research</div>
+        </div>
+        <div id="cap-5" class="clip cap-clip" data-start="22.12" data-duration="3.11" data-track-index="2">
+          <div id="cap-5-in" class="cap-inner"><span class="cy">PXRD</span> Crystal Refinement using <span class="hl">FullProf</span></div>
+        </div>
+        <div id="cap-6" class="clip cap-clip" data-start="25.45" data-duration="4.32" data-track-index="2">
+          <div id="cap-6-in" class="cap-inner">FTIR, UV-Vis &amp; XPS using <span class="hl">OriginPro</span></div>
+        </div>
+        <div id="cap-7" class="clip cap-clip" data-start="29.98" data-duration="5.37" data-track-index="2">
+          <div id="cap-7-in" class="cap-inner">Thermal Analysis: <span class="hot">TGA, DTA, DSC &amp; DTG</span></div>
+        </div>
+        <div id="cap-8" class="clip cap-clip" data-start="35.57" data-duration="3.22" data-track-index="2">
+          <div id="cap-8-in" class="cap-inner"><span class="cy">NMR</span> Processing using <span class="hl">TopSpin</span></div>
+        </div>
+        <div id="cap-9" class="clip cap-clip" data-start="39.01" data-duration="3.83" data-track-index="2">
+          <div id="cap-9-in" class="cap-inner">Molecular Docking via <span class="hl">AutoDock Vina</span></div>
+        </div>
+        <div id="cap-10" class="clip cap-clip" data-start="43.07" data-duration="3.63" data-track-index="2">
+          <div id="cap-10-in" class="cap-inner"><span class="hl">Publication-Quality</span> Figure Design</div>
+        </div>
+        <div id="cap-11" class="clip cap-clip" data-start="47.10" data-duration="7.72" data-track-index="2">
+          <div id="cap-11-in" class="cap-inner"><span class="hl">75% Hands-On</span> &amp; <span class="cy">25% Theory</span></div>
+        </div>
+        <div id="cap-12" class="clip cap-clip" data-start="55.12" data-duration="8.55" data-track-index="2">
+          <div id="cap-12-in" class="cap-inner">Google Meet · <span class="hl">7–12 Dec 2026</span> · 6–8 PM IST</div>
+        </div>
+        <div id="cap-13" class="clip cap-clip" data-start="63.97" data-duration="7.66" data-track-index="2">
+          <div id="cap-13-in" class="cap-inner">Fee: <span class="hl">₹750 / $15</span> · Last Date: <span class="hot">5 Dec</span></div>
+        </div>
+        <div id="cap-14" class="clip cap-clip" data-start="71.93" data-duration="9.65" data-track-index="2">
+          <div id="cap-14-in" class="cap-inner">For Students, Scholars, Postdocs, Faculty &amp; Scientists</div>
+        </div>
+        <div id="cap-15" class="clip cap-clip" data-start="81.98" data-duration="3.83" data-track-index="2">
+          <div id="cap-15-in" class="cap-inner big"><span class="pill hl">Register Now!</span></div>
+        </div>
+      </div>
+
+      <!-- Final Black Screen (85.81 - 87.01s) -->
+      <div id="outro-clip" class="clip" data-start="85.81" data-duration="1.20" data-track-index="3">
+        <div id="outro-inner">
+          VIDYOTHINI EDUTECH<br />REGISTER BY 5 DEC 2026
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      function drawStroke(sel, t, dur) {
+        const el = document.querySelector(sel);
+        if (!el) return;
+        const len = el.getTotalLength ? el.getTotalLength() : 1200;
+        gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
+        tl.to(el, { strokeDashoffset: 0, duration: dur, ease: "power2.out" }, t);
+      }
+
+      // Scene 1: All items animated
+      tl.fromTo("#sc-01-in", { scale: 0.96 }, { scale: 1.07, duration: 4.98, ease: "sine.inOut" }, 0);
+      tl.fromTo("#s1-desk", { scaleX: 0, transformOrigin: "center" }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, 0.05);
+      tl.fromTo("#s1-monitor", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "back.out(1.5)" }, 0.15);
+      drawStroke("#s1-wave", 0.55, 1.4);
+      tl.fromTo("#s1-dot1", { scale: 0 }, { scale: 1, svgOrigin: "260 110", duration: 0.35, ease: "back.out(2)" }, 1.1);
+      tl.fromTo("#s1-dot2", { scale: 0 }, { scale: 1, svgOrigin: "450 90", duration: 0.35, ease: "back.out(2)" }, 1.5);
+      tl.fromTo("#s1-flask", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 0.4);
+      tl.to("#s1-bub1", { y: -50, opacity: 0.2, duration: 0.85, yoyo: true, repeat: 4 }, 0.6);
+      tl.to("#s1-bub2", { y: -60, opacity: 0.2, duration: 1.0, yoyo: true, repeat: 3 }, 0.8);
+      tl.to("#s1-atom", { rotation: 360, transformOrigin: "50% 50%", duration: 4.98, ease: "none" }, 0);
+
+      // Scene 2: Rotating ring + center slam + 6 nodes stagger
+      tl.fromTo("#sc-02-in", { scale: 0.96 }, { scale: 1.07, duration: 4.82, ease: "sine.inOut" }, 4.98);
+      tl.to("#s2-ring", { rotation: 180, svgOrigin: "540 760", duration: 4.82, ease: "none" }, 4.98);
+      tl.fromTo("#s2-center", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, svgOrigin: "540 760", duration: 0.5, ease: "back.out(1.7)" }, 5.02);
+      ["#s2-n1","#s2-n2","#s2-n3","#s2-n4","#s2-n5","#s2-n6"].forEach((id, idx) => {
+        tl.fromTo(id, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, svgOrigin: "540 760", duration: 0.4, ease: "back.out(1.8)" }, 5.3 + idx * 0.22);
+      });
+
+      // Scene 3: Logo pop + University rising
+      tl.fromTo("#sc-03-in", { scale: 0.96 }, { scale: 1.07, duration: 8.09, ease: "sine.inOut" }, 9.80);
+      tl.fromTo("#s3-logo-grp", { scale: 0.55, opacity: 0 }, { scale: 1, opacity: 1, svgOrigin: "540 560", duration: 0.6, ease: "back.out(1.6)" }, 9.85);
+      tl.fromTo("#s3-uni", { y: 90, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "back.out(1.4)" }, 11.8);
+
+      // Scene 4: Rotating ring + 6 slam + text rise
+      tl.fromTo("#sc-04-in", { scale: 0.95 }, { scale: 1.09, duration: 4.23, ease: "sine.inOut" }, 17.89);
+      tl.to("#s4-ring", { rotation: -160, svgOrigin: "540 760", duration: 4.23, ease: "none" }, 17.89);
+      tl.fromTo("#s4-num", { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, svgOrigin: "540 760", duration: 0.5, ease: "back.out(1.8)" }, 17.95);
+      tl.fromTo("#s4-sub", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 18.35);
+
+      // Scene 5: PXRD beam -> crystal -> diffracted beam -> Bragg peaks draw
+      tl.fromTo("#sc-05-in", { scale: 0.96 }, { scale: 1.08, duration: 3.33, ease: "sine.inOut" }, 22.12);
+      drawStroke("#s5-beam1", 22.2, 0.45);
+      tl.to("#s5-crystal", { rotation: 35, transformOrigin: "50% 50%", duration: 3.33, ease: "sine.inOut" }, 22.12);
+      drawStroke("#s5-beam2", 22.6, 0.5);
+      drawStroke("#s5-peaks", 22.75, 1.4);
+
+      // Scene 6: Prism + incoming beam + 3 split beams + spectral wave
+      tl.fromTo("#sc-06-in", { scale: 0.96 }, { scale: 1.07, duration: 4.53, ease: "sine.inOut" }, 25.45);
+      tl.fromTo("#s6-prism", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, svgOrigin: "520 620", duration: 0.5, ease: "back.out(1.6)" }, 25.5);
+      drawStroke("#s6-in", 25.8, 0.45);
+      drawStroke("#s6-b1", 26.2, 0.45);
+      drawStroke("#s6-b2", 26.3, 0.45);
+      drawStroke("#s6-b3", 26.4, 0.45);
+      drawStroke("#s6-spec", 26.6, 1.6);
+
+      // Scene 7: Crucible drop + roaring flames + TGA curve draw
+      tl.fromTo("#sc-07-in", { scale: 0.98 }, { scale: 1.08, duration: 5.59, ease: "sine.inOut" }, 29.98);
+      tl.fromTo("#s7-crucible", { y: -80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.5)" }, 30.05);
+      tl.to("#s7-flames", { scaleY: 1.15, scaleX: 0.92, transformOrigin: "50% 100%", duration: 0.25, yoyo: true, repeat: 20 }, 29.98);
+      drawStroke("#s7-tga", 30.5, 1.8);
+
+      // Scene 8: NMR magnet + probe drop + pulse + multiplet draw
+      tl.fromTo("#sc-08-in", { scale: 0.96 }, { scale: 1.08, duration: 3.44, ease: "sine.inOut" }, 35.57);
+      tl.fromTo("#s8-mag", { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, svgOrigin: "180 280", duration: 0.45, ease: "back.out(1.5)" }, 35.6);
+      tl.fromTo("#s8-probe", { y: -50 }, { y: 0, duration: 0.5, ease: "bounce.out" }, 35.8);
+      tl.to("#s8-pulse", { scale: 1.25, opacity: 0.3, transformOrigin: "50% 50%", duration: 0.55, yoyo: true, repeat: 5 }, 35.7);
+      drawStroke("#s8-nmr", 36.1, 1.6);
+
+      // Scene 9: Protein pocket + ligand docking
+      tl.fromTo("#sc-09-in", { scale: 0.96 }, { scale: 1.08, duration: 4.06, ease: "sine.inOut" }, 39.01);
+      tl.fromTo("#s9-ligand", { x: -130, y: -95, rotation: -35 }, { x: 0, y: 0, rotation: 0, duration: 1.8, ease: "power2.out" }, 39.15);
+
+      // Scene 10: Publication figure card + line draw + bars grow + 300 DPI pop
+      tl.fromTo("#sc-10-in", { scale: 0.96 }, { scale: 1.07, duration: 4.03, ease: "sine.inOut" }, 43.07);
+      tl.fromTo("#s10-card", { scale: 0.82, opacity: 0 }, { scale: 1, opacity: 1, svgOrigin: "540 810", duration: 0.45, ease: "back.out(1.5)" }, 43.1);
+      drawStroke("#s10-line", 43.45, 0.9);
+      tl.fromTo("#s10-bar1", { scaleY: 0, transformOrigin: "bottom" }, { scaleY: 1, duration: 0.45, ease: "back.out(1.6)" }, 43.6);
+      tl.fromTo("#s10-bar2", { scaleY: 0, transformOrigin: "bottom" }, { scaleY: 1, duration: 0.45, ease: "back.out(1.6)" }, 43.8);
+      tl.fromTo("#s10-bar3", { scaleY: 0, transformOrigin: "bottom" }, { scaleY: 1, duration: 0.45, ease: "back.out(1.6)" }, 44.0);
+      tl.fromTo("#s10-dpi", { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, svgOrigin: "540 950", duration: 0.4, ease: "back.out(1.8)" }, 44.3);
+
+      tl.fromTo("#sc-11-in", { scale: 0.96 }, { scale: 1.07, duration: 8.02, ease: "sine.inOut" }, 47.10);
+      tl.fromTo("#s11-bar", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 1.4, ease: "power3.out" }, 47.5);
+
+      tl.fromTo("#sc-12-in", { scale: 0.96 }, { scale: 1.07, duration: 8.85, ease: "sine.inOut" }, 55.12);
+      tl.fromTo("#s12-card", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "back.out(1.4)" }, 55.18);
+      tl.fromTo("#s12-dates", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, svgOrigin: "540 720", duration: 0.5, ease: "back.out(1.7)" }, 57.5);
+      tl.fromTo("#s12-time", { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45 }, 60.2);
+      tl.to("#s12-meet", { opacity: 0.6, duration: 0.6, yoyo: true, repeat: 8 }, 55.8);
+
+      tl.fromTo("#sc-13-in", { scale: 0.96 }, { scale: 1.07, duration: 7.96, ease: "sine.inOut" }, 63.97);
+      tl.fromTo("#s13-coin", { scale: 0.4, rotation: -18, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, svgOrigin: "540 670", duration: 0.6, ease: "back.out(1.6)" }, 64.1);
+      tl.fromTo("#s13-stamp", { scale: 1.35, opacity: 0 }, { scale: 1, opacity: 1, svgOrigin: "540 1040", duration: 0.45, ease: "back.out(1.7)" }, 67.5);
+
+      tl.fromTo("#sc-14-in", { scale: 0.96 }, { scale: 1.07, duration: 10.05, ease: "sine.inOut" }, 71.93);
+      tl.fromTo("#s14-cap", { y: -70, rotation: -12, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, svgOrigin: "540 520", duration: 0.55, ease: "back.out(1.6)" }, 72.0);
+      tl.fromTo("#s14-t1", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 72.5);
+      tl.fromTo("#s14-t2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 75.0);
+      tl.fromTo("#s14-t3", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 77.8);
+
+      tl.fromTo("#sc-15-in", { scale: 0.95 }, { scale: 1.08, duration: 3.83, ease: "sine.inOut" }, 81.98);
+      tl.fromTo("#s15-logo", { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, svgOrigin: "540 690", duration: 0.55, ease: "back.out(1.6)" }, 82.05);
+      tl.fromTo("#s15-cta", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.6)" }, 82.6);
+
+      const caps = [
+        ["#cap-1-in", 0.20, 4.48],
+        ["#cap-2-in", 4.98, 4.67],
+        ["#cap-3-in", 9.80, 7.69],
+        ["#cap-4-in", 17.89, 3.93],
+        ["#cap-5-in", 22.12, 3.11],
+        ["#cap-6-in", 25.45, 4.32],
+        ["#cap-7-in", 29.98, 5.37],
+        ["#cap-8-in", 35.57, 3.22],
+        ["#cap-9-in", 39.01, 3.83],
+        ["#cap-10-in", 43.07, 3.63],
+        ["#cap-11-in", 47.10, 7.72],
+        ["#cap-12-in", 55.12, 8.55],
+        ["#cap-13-in", 63.97, 7.66],
+        ["#cap-14-in", 71.93, 9.65],
+        ["#cap-15-in", 81.98, 3.83]
+      ];
+      for (const [sel, start, dur] of caps) {
+        tl.fromTo(sel, { opacity: 0, y: 18, scale: 0.93 }, { opacity: 1, y: 0, scale: 1, duration: 0.18, ease: "back.out(1.7)" }, start);
+        tl.to(sel, { opacity: 0, y: -6, duration: 0.14, ease: "power1.in" }, start + dur - 0.15);
+      }
+
+      tl.fromTo("#outro-inner", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.22, ease: "power3.out" }, 85.85);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

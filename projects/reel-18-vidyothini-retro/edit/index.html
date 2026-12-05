@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Vidyothini Retro 2D Collage</title>
+    <script src="gsap.min.js"></script>
+    <script src="motionkit.js"></script>
+    <script src="creatorfx.js"></script>
+    <link rel="stylesheet" href="motionkit.css" />
+    <link rel="stylesheet" href="creatorfx.css" />
+    <style>
+      @font-face { font-family: "Playfair Display"; src: url("fonts/PlayfairDisplay-Italic.ttf") format("truetype"); font-style: italic; font-weight: 400 900; }
+      @font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif-Italic.ttf") format("truetype"); font-style: italic; }
+      @font-face { font-family: "Anton"; src: url("fonts/Anton.ttf") format("truetype"); }
+      @font-face { font-family: "Inter Tight"; src: url("fonts/InterTight.ttf") format("truetype"); font-weight: 100 900; }
+      @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; }
+
+      :root {
+        --wall-bg: #1A110B;
+        --paper-bg: #EAE1D2;
+        --mat-bg: #124233;
+        --teal-bg: #0B1E26;
+        --charcoal-bg: #101113;
+        --cream: #F4ECDD;
+        --ink: #1D1610;
+        --red: #C92A20;
+        --gold: #E6A832;
+        --cyan: #2FA4D9;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { margin: 0; background: var(--wall-bg); overflow: hidden; }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--wall-bg);
+        font-family: "Inter Tight", sans-serif;
+        color: var(--cream);
+      }
+
+      .stage {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* Retro global overlays: halftone dots + vignette + film grain */
+      .halftone-overlay {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(0, 0, 0, 0.22) 1.4px, transparent 1.4px);
+        background-size: 7px 7px;
+        opacity: 0.28;
+        pointer-events: none;
+        z-index: 85;
+      }
+      .retro-vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 75% 75% at 50% 48%, transparent 45%, rgba(8, 5, 3, 0.72) 100%);
+        pointer-events: none;
+        z-index: 86;
+      }
+      .film-grain {
+        position: absolute;
+        inset: 0;
+        background: url("noise.png") repeat;
+        opacity: 0.085;
+        pointer-events: none;
+        mix-blend-mode: overlay;
+        z-index: 90;
+      }
+
+      /* Typography */
+      .retro-serif {
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        font-weight: 700;
+        line-height: 1.06;
+      }
+      .retro-impact {
+        font-family: "Anton", sans-serif;
+        letter-spacing: 0.015em;
+        line-height: 0.96;
+        text-transform: uppercase;
+      }
+      .retro-mono {
+        font-family: "JetBrains Mono", monospace;
+        font-weight: 700;
+        font-size: 28px;
+      }
+
+      /* Tactile retro props */
+      .wood-frame {
+        position: absolute;
+        background: #F3EAD8;
+        border: 16px solid #6E4726;
+        box-shadow:
+          inset 0 0 0 4px #3A220F,
+          inset 0 0 28px rgba(120, 82, 42, 0.25),
+          0 28px 65px rgba(0, 0, 0, 0.72);
+        border-radius: 4px;
+      }
+      .plate-inner {
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 50% 40%, #FAF3E5 0%, #E7D9C1 100%);
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        color: var(--ink);
+        position: relative;
+      }
+      .masking-tape {
+        position: absolute;
+        width: 150px;
+        height: 36px;
+        background: rgba(232, 210, 155, 0.85);
+        box-shadow: 0 3px 8px rgba(0,0,0,0.28);
+        border-left: 2px dashed rgba(150,120,70,0.4);
+        border-right: 2px dashed rgba(150,120,70,0.4);
+        z-index: 15;
+      }
+      .red-stamp {
+        display: inline-block;
+        padding: 8px 22px;
+        border: 5px solid var(--red);
+        color: var(--red);
+        font-family: "Anton", sans-serif;
+        font-size: 32px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        background: rgba(244, 236, 221, 0.92);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+      }
+      .yellow-strip {
+        display: inline-block;
+        padding: 8px 22px;
+        background: var(--gold);
+        color: var(--ink);
+        font-family: "Anton", sans-serif;
+        font-size: 30px;
+        letter-spacing: 0.03em;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+      }
+
+      /* Stage 1: Warm Museum Gallery Wall */
+      #stage-gallery {
+        background: radial-gradient(ellipse 80% 55% at 50% 18%, #472D1C 0%, #1A110B 72%, #0E0805 100%);
+      }
+      .wall-molding {
+        position: absolute;
+        inset: 76px 68px;
+        border: 3px solid rgba(255, 224, 185, 0.1);
+        box-shadow: inset 0 0 0 16px rgba(0,0,0,0.28);
+      }
+      .gallery-lamp {
+        position: absolute;
+        top: 115px;
+        left: 50%;
+        width: 250px;
+        height: 14px;
+        margin-left: -125px;
+        background: linear-gradient(90deg, #5C432C, #D9AE73, #5C432C);
+        border-radius: 7px;
+        box-shadow: 0 8px 34px rgba(230, 168, 50, 0.65);
+      }
+      .gallery-cone {
+        position: absolute;
+        top: 125px;
+        left: 50%;
+        width: 920px;
+        height: 1260px;
+        margin-left: -460px;
+        background: radial-gradient(ellipse 55% 60% at 50% 10%, rgba(255, 205, 120, 0.3) 0%, rgba(255, 175, 85, 0.08) 50%, transparent 78%);
+      }
+
+      /* Stage 2: Terracotta Grid + Archival Polaroid Collage */
+      #stage-terracotta {
+        background: #100805;
+      }
+      .terra-beam {
+        position: absolute;
+        top: -120px;
+        left: -160px;
+        width: 1400px;
+        height: 2100px;
+        background: radial-gradient(ellipse 65% 50% at 45% 44%, rgba(196, 68, 28, 0.85) 0%, rgba(120, 32, 12, 0.48) 46%, transparent 74%);
+      }
+      .terra-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 215, 185, 0.14) 1.5px, transparent 1.5px),
+          linear-gradient(90deg, rgba(255, 215, 185, 0.14) 1.5px, transparent 1.5px);
+        background-size: 86px 86px;
+      }
+
+      /* Stage 3: Textured Cream Linen Paper Gallery */
+      #stage-paper {
+        background: radial-gradient(circle at 50% 35%, #F4ECE0 0%, #DFD3BF 100%);
+        color: var(--ink);
+      }
+      .paper-tracks {
+        position: absolute;
+        top: 340px;
+        left: 0;
+        width: 3240px;
+        height: 1100px;
+        display: flex;
+        gap: 90px;
+        padding: 40px 120px;
+        align-items: center;
+      }
+      .paper-plate {
+        width: 840px;
+        height: 980px;
+        flex-shrink: 0;
+        background: radial-gradient(circle at 50% 40%, #FBF5E8 0%, #E8DBC3 100%);
+        border: 16px solid #754E2C;
+        box-shadow:
+          inset 0 0 0 4px #3D2410,
+          0 28px 60px rgba(30, 20, 10, 0.34);
+        border-radius: 4px;
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+      }
+
+      /* Stage 4: Emerald Cutting Mat */
+      #stage-mat {
+        background: radial-gradient(circle at 50% 45%, #185743 0%, #0D3226 100%);
+      }
+      .mat-grid {
+        position: absolute;
+        inset: 44px;
+        border: 3px solid rgba(255, 255, 255, 0.36);
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+          linear-gradient(rgba(255, 255, 255, 0.28) 2px, transparent 2px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.28) 2px, transparent 2px);
+        background-size: 30px 30px, 30px 30px, 150px 150px, 150px 150px;
+      }
+
+      /* Stage 5: Deep Teal Volumetric Spotlight */
+      #stage-teal {
+        background: radial-gradient(circle at 50% 50%, #13313E 0%, #071319 100%);
+      }
+      .teal-cone {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 920px;
+        height: 1850px;
+        margin-left: -460px;
+        background: conic-gradient(from 160deg at 50% -8%, rgba(165, 232, 255, 0.28) 0deg, rgba(165, 232, 255, 0.06) 24deg, transparent 44deg, transparent 316deg, rgba(165, 232, 255, 0.06) 336deg, rgba(165, 232, 255, 0.28) 360deg);
+      }
+
+      /* Stage 6: Charcoal Kinetic Scatter + Fanned Retro App Cards */
+      #stage-charcoal {
+        background: radial-gradient(circle at 50% 45%, #1D1F22 0%, #0B0C0E 100%);
+      }
+      .fan-card {
+        position: absolute;
+        width: 240px;
+        height: 240px;
+        border-radius: 34px;
+        background: linear-gradient(145deg, #1E2440 0%, #0C1022 100%);
+        border: 3px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.72);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        text-align: center;
+      }
+
+      /* Bottom safe-zone subtitle */
+      #sub-bar {
+        position: absolute;
+        left: 90px;
+        right: 130px;
+        bottom: 330px;
+        text-align: center;
+        z-index: 80;
+        pointer-events: none;
+      }
+      .sub-pill {
+        display: inline-block;
+        font-family: "Inter Tight", sans-serif;
+        font-weight: 700;
+        font-size: 32px;
+        line-height: 1.25;
+        color: #F4ECDD;
+        text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85), 0 1px 4px rgba(0, 0, 0, 0.95);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="87.01">
+
+      <!-- ================= STAGE 1: RETRO GALLERY WALL (0.00 - 17.89s) ================= -->
+      <div class="stage" id="stage-gallery">
+        <div class="wall-molding"></div>
+        <div class="gallery-lamp"></div>
+        <div class="gallery-cone" id="g-cone"></div>
+
+        <!-- Beat 01: Retro Lab Engraving & Research Skills -->
+        <div id="b01-wrap" style="position:absolute; inset:0;">
+          <div style="position:absolute; top:275px; left:90px; right:120px; text-align:center;">
+            <div class="retro-serif" id="b01-lead" style="font-size:62px; color:#F0DEC4;">Want to upgrade your</div>
+            <div class="retro-impact" id="b01-big" style="font-size:92px; color:#FFFFFF; margin-top:8px;">
+              SCIENTIFIC <span style="color:var(--red);">RESEARCH</span> SKILLS?
+            </div>
+          </div>
+
+          <div class="wood-frame" id="b01-frame" style="left:110px; top:610px; width:820px; height:700px;">
+            <div class="masking-tape" style="top:-18px; left:36px;"></div>
+            <div class="masking-tape" style="top:-18px; right:36px;"></div>
+            <div class="plate-inner">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="retro-mono" style="color:#5A3E24;">PLATE I · LAB TOOLS</span>
+                <span class="yellow-strip">2026 EDITION</span>
+              </div>
+              <!-- Retro Woodcut-style Microscope & Spectral Engraving SVG -->
+              <svg viewBox="0 0 700 380" style="width:100%; height:380px; border:3px solid #8A6A46; background:#F6EBD8;">
+                <!-- Vintage grid lines -->
+                <line x1="50" y1="320" x2="650" y2="320" stroke="#4D3520" stroke-width="4"/>
+                <line x1="80" y1="40" x2="80" y2="320" stroke="#4D3520" stroke-width="4"/>
+                <!-- Retro etched spectroscopy curve -->
+                <path id="b01-curve" d="M 80 305 Q 155 300 195 210 T 280 95 T 365 245 T 470 85 T 570 250 L 640 300" fill="none" stroke="#C92A20" stroke-width="6" stroke-linecap="round"/>
+                <path id="b01-curve2" d="M 80 310 Q 180 280 240 220 T 380 150 T 510 215 L 640 290" fill="none" stroke="#1D1610" stroke-width="4" stroke-dasharray="10 8"/>
+                <!-- Vintage brass lens & target rings -->
+                <circle cx="280" cy="95" r="20" fill="none" stroke="#E6A832" stroke-width="5"/>
+                <circle cx="470" cy="85" r="20" fill="none" stroke="#2FA4D9" stroke-width="5"/>
+                <text x="115" y="72" font-family="Playfair Display" font-style="italic" font-size="30" font-weight="700" fill="#1D1610">Modern Research Instruments</text>
+              </svg>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="retro-serif" style="font-size:34px; color:var(--ink);">Master the software tools</span>
+                <span class="red-stamp" style="font-size:28px;">6 SUITES</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Beat 02: Retro Programme Title Plaque -->
+        <div id="b02-wrap" style="position:absolute; inset:0; opacity:0;">
+          <div id="b02-badge" style="position:absolute; top:275px; left:50%; margin-left:-260px; width:520px; text-align:center;">
+            <div class="retro-impact" style="font-size:136px; color:var(--red); text-shadow:0 10px 30px rgba(0,0,0,0.7);">6 DAYS</div>
+            <div class="yellow-strip" style="margin-top:8px;">INTRODUCING THE PROGRAMME</div>
+          </div>
+
+          <div class="wood-frame" id="b02-card" style="left:105px; top:565px; width:830px; height:740px;">
+            <div class="plate-inner" style="justify-content:center; align-items:center; text-align:center; gap:24px;">
+              <div class="retro-serif" style="font-size:52px; color:#5A3E24;">Advanced</div>
+              <div class="retro-impact" style="font-size:78px; color:var(--ink); line-height:0.98;">
+                SCIENTIFIC DATA ANALYSIS
+              </div>
+              <div style="width:210px; height:6px; background:var(--red);"></div>
+              <div class="retro-impact" style="font-size:58px; color:#1E3F66; line-height:1.02;">
+                &amp; RESEARCH SOFTWARE APPLICATIONS
+              </div>
+              <div class="red-stamp" style="margin-top:14px;">75% HANDS-ON · 25% THEORY</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Beat 03: Real Vidyothini Edutech Logo + Tumkur University -->
+        <div id="b03-wrap" style="position:absolute; inset:0; opacity:0;">
+          <div id="b03-head" style="position:absolute; top:265px; left:90px; right:120px; text-align:center;">
+            <div class="retro-serif" style="font-size:54px; color:#F0DEC4;">Organised by</div>
+          </div>
+
+          <div class="wood-frame" id="b03-left" style="left:95px; top:355px; width:835px; height:435px;">
+            <div class="masking-tape" style="top:-18px; left:40px;"></div>
+            <div class="masking-tape" style="top:-18px; right:40px;"></div>
+            <div class="plate-inner" style="align-items:center; justify-content:center; text-align:center; gap:12px;">
+              <img src="vidyothini-logo.png" alt="Vidyothini Edutech" style="height:260px; width:auto; object-fit:contain;" />
+              <div class="retro-impact" style="font-size:48px; color:var(--ink);">VIDYOTHINI EDUTECH</div>
+            </div>
+          </div>
+
+          <div id="b03-assoc" style="position:absolute; top:820px; left:50%; margin-left:-195px; width:390px; text-align:center; z-index:20;">
+            <span class="red-stamp" style="font-size:28px;">IN ASSOCIATION WITH</span>
+          </div>
+
+          <div class="wood-frame" id="b03-right" style="left:95px; top:905px; width:835px; height:400px;">
+            <div class="plate-inner" style="justify-content:center; gap:14px; text-align:center;">
+              <div class="retro-mono" style="color:#124233;">DEPT. OF CHEMISTRY &amp; IQAC</div>
+              <div class="retro-impact" style="font-size:50px; color:var(--ink); line-height:1.04;">
+                UNIVERSITY COLLEGE OF SCIENCE
+              </div>
+              <div class="retro-serif" style="font-size:60px; color:var(--red);">Tumkur University</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= STAGE 2: TERRACOTTA GRID + ARCHIVAL COLLAGE (17.89 - 22.12s) ================= -->
+      <div class="stage" id="stage-terracotta">
+        <div class="terra-grid"></div>
+        <div class="terra-beam" id="terra-beam"></div>
+
+        <!-- Archival tilted sepia polaroids in background -->
+        <div class="wood-frame" id="t-polaroid-1" style="left:80px; top:320px; width:360px; height:290px; opacity:0.32;">
+          <div class="plate-inner"><div class="retro-mono" style="color:#5A3E24;">ARCHIVE 01 · XRD</div></div>
+        </div>
+        <div class="wood-frame" id="t-polaroid-2" style="right:100px; top:960px; width:380px; height:300px; opacity:0.32;">
+          <div class="plate-inner"><div class="retro-mono" style="color:#5A3E24;">ARCHIVE 02 · NMR</div></div>
+        </div>
+
+        <div style="position:absolute; top:540px; left:90px; right:120px; text-align:center;">
+          <div class="retro-serif" id="b04-lead" style="font-size:78px; color:#FFE6D5;">Six-Day Programme</div>
+          <div class="retro-impact" id="b04-num" style="font-size:230px; color:#FFFFFF; margin-top:16px; text-shadow:0 18px 50px rgba(0,0,0,0.75);">6</div>
+          <div class="retro-impact" id="b04-sub" style="font-size:74px; color:var(--gold); margin-top:10px;">CORE RESEARCH AREAS</div>
+        </div>
+      </div>
+
+      <!-- ================= STAGE 3: TEXTURED CREAM PAPER GALLERY (22.12 - 35.57s) ================= -->
+      <div class="stage" id="stage-paper">
+        <div style="position:absolute; top:220px; left:95px; right:125px; display:flex; justify-content:space-between; align-items:center;">
+          <span class="retro-mono" style="color:#5A3E24;">PLATES 01 – 03</span>
+          <span class="red-stamp" style="font-size:28px;">CRYSTAL &amp; SPECTRA</span>
+        </div>
+
+        <div class="paper-tracks" id="paper-track">
+          <!-- Plate 1: PXRD FullProf -->
+          <div class="paper-plate">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="yellow-strip">01 · FULLPROF</span>
+              <span class="retro-mono" style="color:var(--red);">PXRD</span>
+            </div>
+            <div>
+              <div class="retro-serif" style="font-size:48px; color:#5A3E24;">Crystal Structure Refinement</div>
+              <div class="retro-impact" style="font-size:68px; color:var(--ink); margin-top:6px;">PXRD ANALYSIS</div>
+            </div>
+            <svg viewBox="0 0 720 420" style="width:100%; height:420px; background:#F6EBD8; border:3px solid #8A6A46;">
+              <line x1="50" y1="360" x2="680" y2="360" stroke="#3D2410" stroke-width="4"/>
+              <path id="pxrd-path" d="M 50 355 L 120 354 L 135 210 L 150 354 L 210 352 L 228 90 L 246 352 L 300 353 L 316 175 L 332 353 L 410 352 L 425 130 L 440 352 L 510 354 L 525 240 L 540 354 L 660 355" fill="none" stroke="#C92A20" stroke-width="6" stroke-linejoin="round"/>
+              <path id="pxrd-fit" d="M 50 355 L 120 354 L 135 215 L 150 354 L 210 352 L 228 96 L 246 352 L 300 353 L 316 180 L 332 353 L 410 352 L 425 136 L 440 352 L 510 354 L 525 244 L 540 354 L 660 355" fill="none" stroke="#124233" stroke-width="3" stroke-dasharray="8 6"/>
+              <text x="190" y="72" font-family="Playfair Display" font-style="italic" font-size="28" font-weight="700" fill="#1D1610">(101) Bragg Diffraction Peak</text>
+            </svg>
+            <div class="retro-serif" style="font-size:32px; color:#4A3A28;">Rietveld Refinement &amp; Phase Identification</div>
+          </div>
+
+          <!-- Plate 2: OriginPro FTIR / UV-Vis / XPS -->
+          <div class="paper-plate">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="yellow-strip">02 · ORIGINPRO</span>
+              <span class="retro-mono" style="color:#124233;">SPECTROSCOPY</span>
+            </div>
+            <div>
+              <div class="retro-serif" style="font-size:48px; color:#5A3E24;">FTIR · UV-Visible · XPS</div>
+              <div class="retro-impact" style="font-size:68px; color:var(--ink); margin-top:6px;">DATA ANALYSIS</div>
+            </div>
+            <svg viewBox="0 0 720 420" style="width:100%; height:420px; background:#F6EBD8; border:3px solid #8A6A46;">
+              <line x1="50" y1="360" x2="680" y2="360" stroke="#3D2410" stroke-width="4"/>
+              <path id="spec-1" d="M 60 110 C 120 110, 150 260, 200 260 C 250 260, 270 120, 320 120 C 370 120, 400 280, 450 280 C 500 280, 530 120, 580 120 L 670 115" fill="none" stroke="#1E3F66" stroke-width="6"/>
+              <path id="spec-2" d="M 60 325 C 140 320, 200 175, 260 175 C 320 175, 360 230, 420 230 C 480 230, 520 315, 670 325" fill="none" stroke="#C92A20" stroke-width="5"/>
+              <rect x="420" y="38" width="250" height="96" rx="8" fill="#FAF3E5" stroke="#8A6A46" stroke-width="3"/>
+              <text x="442" y="78" font-family="JetBrains Mono" font-size="28" font-weight="700" fill="#1E3F66">FTIR Band</text>
+              <text x="442" y="116" font-family="JetBrains Mono" font-size="28" font-weight="700" fill="#C92A20">XPS Peak</text>
+            </svg>
+            <div class="retro-serif" style="font-size:32px; color:#4A3A28;">Baseline Correction, Deconvolution &amp; Plotting</div>
+          </div>
+
+          <!-- Plate 3: Thermal Analysis -->
+          <div class="paper-plate">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="yellow-strip">03 · THERMAL</span>
+              <span class="retro-mono" style="color:var(--red);">TGA·DTA·DSC·DTG</span>
+            </div>
+            <div>
+              <div class="retro-serif" style="font-size:48px; color:#5A3E24;">Thermal Techniques</div>
+              <div class="retro-impact" style="font-size:68px; color:var(--ink); margin-top:6px;">TGA / DSC / DTG</div>
+            </div>
+            <svg viewBox="0 0 720 420" style="width:100%; height:420px; background:#F6EBD8; border:3px solid #8A6A46;">
+              <line x1="50" y1="360" x2="680" y2="360" stroke="#3D2410" stroke-width="4"/>
+              <path id="tga-curve" d="M 60 90 L 210 95 Q 270 100 310 210 T 440 310 L 660 320" fill="none" stroke="#1D1610" stroke-width="6"/>
+              <path id="dsc-curve" d="M 60 250 L 240 245 Q 300 130 350 245 T 490 325 L 660 250" fill="none" stroke="#C92A20" stroke-width="5"/>
+              <text x="80" y="74" font-family="JetBrains Mono" font-size="28" font-weight="700" fill="#1D1610">Mass Loss (TGA)</text>
+              <text x="390" y="348" font-family="JetBrains Mono" font-size="28" font-weight="700" fill="#C92A20">Heat Flow (DSC)</text>
+            </svg>
+            <div class="retro-serif" style="font-size:32px; color:#4A3A28;">Phase Transitions, Stability &amp; Decomposition</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= STAGE 4: EMERALD CUTTING MAT (35.57 - 47.10s) ================= -->
+      <div class="stage" id="stage-mat">
+        <div class="mat-grid"></div>
+
+        <div id="mat-header" style="position:absolute; top:215px; left:95px; right:125px; display:flex; justify-content:space-between; align-items:center;">
+          <span class="retro-mono" style="color:#B8F5DA;">PLATES 04 – 06</span>
+          <span class="yellow-strip">TOPSPIN · VINA · PUBFIG</span>
+        </div>
+
+        <!-- Plate 4: NMR TopSpin -->
+        <div class="wood-frame" id="mcard-4" style="left:95px; top:370px; width:840px; height:960px; opacity:0;">
+          <div class="masking-tape" style="top:-18px; left:40px;"></div>
+          <div class="plate-inner">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="yellow-strip">04 · TOPSPIN</span>
+              <span class="retro-mono" style="color:var(--red);">1H / 13C NMR</span>
+            </div>
+            <div>
+              <div class="retro-serif" style="font-size:50px; color:#5A3E24;">Processing &amp; Interpretation</div>
+              <div class="retro-impact" style="font-size:74px; color:var(--ink);">NMR SPECTRA</div>
+            </div>
+            <svg viewBox="0 0 740 420" style="width:100%; height:420px; background:#F6EBD8; border:3px solid #8A6A46;">
+              <line x1="40" y1="350" x2="700" y2="350" stroke="#3D2410" stroke-width="4"/>
+              <path id="nmr-path" d="M 40 345 L 150 345 L 158 180 L 166 345 L 174 110 L 182 345 L 190 180 L 198 345 L 330 345 L 338 220 L 346 345 L 354 220 L 362 345 L 510 345 L 518 70 L 526 345 L 534 140 L 542 345 L 690 345" fill="none" stroke="#124233" stroke-width="5" stroke-linejoin="round"/>
+              <text x="115" y="88" font-family="JetBrains Mono" font-size="28" font-weight="700" fill="#C92A20">Triplet 7.2 ppm</text>
+              <text x="470" y="54" font-family="JetBrains Mono" font-size="28" font-weight="700" fill="#124233">Multiplet</text>
+            </svg>
+            <div class="retro-serif" style="font-size:32px; color:#4A3A28;">Phase, Baseline &amp; Coupling Constants</div>
+          </div>
+        </div>
+
+        <!-- Plate 5: Molecular Docking AutoDock Vina -->
+        <div class="wood-frame" id="mcard-5" style="left:95px; top:370px; width:840px; height:960px; opacity:0;">
+          <div class="masking-tape" style="top:-18px; right:40px;"></div>
+          <div class="plate-inner">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="yellow-strip">05 · AUTODOCK VINA</span>
+              <span class="retro-mono" style="color:var(--red);">IN-SILICO</span>
+            </div>
+            <div>
+              <div class="retro-serif" style="font-size:50px; color:#5A3E24;">Protein-Ligand Analysis</div>
+              <div class="retro-impact" style="font-size:68px; color:var(--ink);">MOLECULAR DOCKING</div>
+            </div>
+            <svg viewBox="0 0 740 420" style="width:100%; height:420px; background:#0D1E24; border:3px solid #3D2410;">
+              <path d="M 100 120 Q 220 40 370 90 T 620 140 Q 650 280 520 330 T 180 315 Q 80 245 100 120 Z" fill="rgba(47,164,217,0.16)" stroke="#2FA4D9" stroke-width="4"/>
+              <g id="dock-ligand">
+                <polygon points="330,165 390,135 450,170 450,240 390,275 330,240" fill="rgba(230,168,50,0.28)" stroke="#E6A832" stroke-width="5"/>
+                <circle cx="330" cy="165" r="11" fill="#C92A20"/>
+                <circle cx="450" cy="170" r="11" fill="#2FA4D9"/>
+                <circle cx="390" cy="275" r="11" fill="#E6A832"/>
+              </g>
+              <line x1="250" y1="145" x2="325" y2="165" stroke="#E6A832" stroke-width="3" stroke-dasharray="8 6"/>
+              <line x1="455" y1="170" x2="530" y2="155" stroke="#2FA4D9" stroke-width="3" stroke-dasharray="8 6"/>
+              <rect x="165" y="344" width="410" height="48" rx="8" fill="#081317" stroke="rgba(230,168,50,0.5)" stroke-width="2"/>
+              <text x="188" y="378" font-family="JetBrains Mono" font-size="28" font-weight="700" fill="#E6A832">Affinity: -8.6 kcal/mol</text>
+            </svg>
+            <div class="retro-serif" style="font-size:32px; color:#4A3A28;">Grid Box, Docking Score &amp; H-Bond Interactions</div>
+          </div>
+        </div>
+
+        <!-- Plate 6: Publication-Quality Figure Design -->
+        <div class="wood-frame" id="mcard-6" style="left:95px; top:370px; width:840px; height:960px; opacity:0;">
+          <div class="plate-inner">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="yellow-strip">06 · FIGURE DESIGN</span>
+              <span class="retro-mono" style="color:var(--red);">300+ DPI</span>
+            </div>
+            <div>
+              <div class="retro-serif" style="font-size:50px; color:#5A3E24;">Presenting Research Effectively</div>
+              <div class="retro-impact" style="font-size:66px; color:var(--ink);">PUBLICATION FIGURES</div>
+            </div>
+            <svg viewBox="0 0 740 420" style="width:100%; height:420px; background:#F6EBD8; border:3px solid #8A6A46;">
+              <rect x="30" y="30" width="320" height="170" rx="6" fill="#FAF3E5" stroke="#8A6A46" stroke-width="2"/>
+              <text x="48" y="65" font-family="Anton" font-size="28" fill="#1D1610">A</text>
+              <path d="M 60 175 L 120 120 L 180 140 L 250 75 L 320 95" fill="none" stroke="#1E3F66" stroke-width="5"/>
+              <rect x="380" y="30" width="330" height="170" rx="6" fill="#FAF3E5" stroke="#8A6A46" stroke-width="2"/>
+              <text x="398" y="65" font-family="Anton" font-size="28" fill="#1D1610">B</text>
+              <rect x="440" y="95" width="42" height="80" fill="#C92A20" rx="3"/>
+              <rect x="505" y="65" width="42" height="110" fill="#124233" rx="3"/>
+              <rect x="570" y="80" width="42" height="95" fill="#E6A832" rx="3"/>
+              <rect x="30" y="220" width="680" height="170" rx="6" fill="#FAF3E5" stroke="#8A6A46" stroke-width="2"/>
+              <text x="48" y="258" font-family="Anton" font-size="28" fill="#1D1610">C · JOURNAL-READY LAYOUT</text>
+              <line x1="60" y1="300" x2="660" y2="300" stroke="#8A6A46" stroke-width="3" stroke-dasharray="10 6"/>
+              <text x="60" y="352" font-family="JetBrains Mono" font-size="28" font-weight="700" fill="#124233">Vector Sharp · 300 DPI</text>
+            </svg>
+            <div class="retro-serif" style="font-size:32px; color:#4A3A28;">Multi-Panel Layouts &amp; Colorblind-Safe Palettes</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= STAGE 5: DEEP TEAL VOLUMETRIC SPOTLIGHT (47.10 - 63.97s) ================= -->
+      <div class="stage" id="stage-teal">
+        <div class="teal-cone"></div>
+
+        <!-- Beat 11: 75% Hands-On / 25% Theory -->
+        <div id="b11-wrap" style="position:absolute; inset:0;">
+          <div style="position:absolute; top:265px; left:90px; right:120px; text-align:center;">
+            <div class="retro-serif" style="font-size:62px; color:#A8DCEB;">Practical Exposure</div>
+            <div class="retro-impact" style="font-size:88px; color:#FFFFFF; margin-top:8px;">TRAINING RATIO</div>
+          </div>
+
+          <div class="wood-frame" id="b11-card" style="left:95px; top:530px; width:840px; height:740px;">
+            <div class="plate-inner" style="justify-content:center; gap:36px;">
+              <div style="text-align:center;">
+                <div class="retro-impact" style="font-size:175px; color:var(--red);">75%</div>
+                <div class="retro-impact" style="font-size:58px; color:var(--ink);">HANDS-ON TRAINING</div>
+              </div>
+              <div style="width:100%; height:44px; background:#D8CEBE; border-radius:8px; overflow:hidden; border:3px solid #5A3E24;">
+                <div id="b11-bar" style="width:75%; height:100%; background:linear-gradient(90deg, #C92A20, #E6A832);"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="red-stamp" style="font-size:28px;">75% PRACTICAL</span>
+                <span class="yellow-strip" style="font-size:28px;">25% THEORY</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Beat 12: Online Google Meet + Dates + Time -->
+        <div id="b12-wrap" style="position:absolute; inset:0; opacity:0;">
+          <div style="position:absolute; top:260px; left:90px; right:120px; text-align:center;">
+            <div class="retro-serif" style="font-size:60px; color:#A8DCEB;">Live Online Sessions</div>
+            <div class="retro-impact" style="font-size:86px; color:#FFFFFF; margin-top:8px;">GOOGLE MEET</div>
+          </div>
+
+          <div class="wood-frame" id="b12-card" style="left:95px; top:520px; width:840px; height:760px;">
+            <div class="plate-inner" style="justify-content:center; gap:32px; text-align:center;">
+              <div><span class="red-stamp" style="font-size:30px;">● LIVE ONLINE PROGRAMME</span></div>
+              <div>
+                <div class="retro-mono" style="color:#5A3E24;">PROGRAMME DATES</div>
+                <div class="retro-impact" style="font-size:78px; color:var(--ink); margin-top:8px;">7–12 DEC 2026</div>
+              </div>
+              <div style="width:65%; height:4px; background:#8A6A46; margin:0 auto;"></div>
+              <div>
+                <div class="retro-mono" style="color:#5A3E24;">DAILY TIMINGS</div>
+                <div class="retro-impact" style="font-size:68px; color:var(--red); margin-top:8px;">6 PM – 8 PM IST</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= STAGE 6: CHARCOAL KINETIC + FANNED FINALE + REAL LOGO (63.97 - 87.01s) ================= -->
+      <div class="stage" id="stage-charcoal">
+        <!-- Beat 13: Fee & Deadline -->
+        <div id="b13-wrap" style="position:absolute; inset:0;">
+          <div style="position:absolute; top:310px; left:90px; right:120px; text-align:center;">
+            <div class="retro-serif" style="font-size:66px; color:#D4D7DD;">Registration Fee</div>
+            <div class="retro-impact" id="b13-price" style="font-size:158px; color:var(--gold); margin-top:14px;">₹750</div>
+            <div class="retro-impact" style="font-size:66px; color:#FFFFFF; margin-top:8px;">OR $15 USD</div>
+            <div id="b13-deadline" style="margin-top:85px;">
+              <span class="red-stamp" style="font-size:40px; background:var(--red); color:#FFF; border-color:#FFF;">
+                LAST DATE: 5TH DEC 2026
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Beat 14: Kinetic Word Scatter -->
+        <div id="b14-wrap" style="position:absolute; inset:0; opacity:0;">
+          <div style="position:absolute; top:265px; left:90px; right:120px; text-align:center;">
+            <div class="retro-serif" style="font-size:64px; color:#A6B0C0;">Designed For</div>
+          </div>
+          <div class="retro-impact" id="kw-1" style="position:absolute; top:430px; left:100px; font-size:70px; color:#FFFFFF;">UG &amp; PG STUDENTS</div>
+          <div class="retro-impact" id="kw-2" style="position:absolute; top:570px; right:130px; font-size:68px; color:var(--gold);">RESEARCH SCHOLARS</div>
+          <div class="retro-impact" id="kw-3" style="position:absolute; top:730px; left:130px; font-size:68px; color:var(--cyan);">POSTDOCS</div>
+          <div class="retro-impact" id="kw-4" style="position:absolute; top:880px; right:130px; font-size:68px; color:#FFFFFF;">FACULTY MEMBERS</div>
+          <div class="retro-impact" id="kw-5" style="position:absolute; top:1040px; left:90px; right:120px; text-align:center; font-size:68px; color:var(--red);">ACADEMIA &amp; R&amp;D SCIENTISTS</div>
+        </div>
+
+        <!-- Beat 15: Symmetrical Fanned Badge Cards + Real Vidyothini Logo + CTA Pill -->
+        <div id="b15-wrap" style="position:absolute; inset:0; opacity:0;">
+          <div class="fan-card" id="fan-1" style="left:85px; top:200px;">
+            <div class="retro-impact" style="font-size:48px; color:#2FA4D9;">FP</div>
+            <div class="retro-mono" style="font-size:28px; color:#FFF; margin-top:6px;">FullProf</div>
+          </div>
+          <div class="fan-card" id="fan-2" style="left:365px; top:175px;">
+            <div class="retro-impact" style="font-size:48px; color:#E6A832;">OP</div>
+            <div class="retro-mono" style="font-size:28px; color:#FFF; margin-top:6px;">OriginPro</div>
+          </div>
+          <div class="fan-card" id="fan-3" style="right:105px; top:200px;">
+            <div class="retro-impact" style="font-size:48px; color:#C92A20;">TA</div>
+            <div class="retro-mono" style="font-size:28px; color:#FFF; margin-top:6px;">TGA/DSC</div>
+          </div>
+
+          <div style="position:absolute; top:485px; left:80px; right:110px; text-align:center;">
+            <div id="b15-logo-wrap" style="margin:0 auto 14px; width:340px; padding:16px 24px; background:rgba(244,236,221,0.96); border-radius:20px; box-shadow:0 20px 50px rgba(0,0,0,0.65);">
+              <img src="vidyothini-logo.png" alt="Vidyothini Edutech" style="width:100%; height:auto; display:block;" />
+            </div>
+            <div class="retro-serif" style="font-size:48px; color:#CBD5E1;">Take the next step</div>
+            <div class="retro-impact" id="b15-brand" style="font-size:82px; color:#FFFFFF; margin-top:6px;">
+              VIDYOTHINI EDUTECH
+            </div>
+            <div id="b15-pill" style="margin:26px auto 0; width:740px; height:98px; border-radius:999px; background:rgba(244,236,221,0.96); color:var(--ink); display:flex; align-items:center; justify-content:space-between; padding:0 36px; box-shadow:0 24px 60px rgba(0,0,0,0.65);">
+              <span style="font-size:34px; font-weight:800;">Register Now · Last Date 5 Dec</span>
+              <span style="width:56px; height:56px; border-radius:50%; background:var(--red); color:#FFF; display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:900;">→</span>
+            </div>
+          </div>
+
+          <div class="fan-card" id="fan-4" style="left:85px; top:1215px;">
+            <div class="retro-impact" style="font-size:48px; color:#B8F5DA;">TS</div>
+            <div class="retro-mono" style="font-size:28px; color:#FFF; margin-top:6px;">TopSpin</div>
+          </div>
+          <div class="fan-card" id="fan-5" style="left:415px; top:1245px;">
+            <div class="retro-impact" style="font-size:48px; color:#2FA4D9;">AD</div>
+            <div class="retro-mono" style="font-size:28px; color:#FFF; margin-top:6px;">AutoDock</div>
+          </div>
+          <div class="fan-card" id="fan-6" style="right:105px; top:1215px;">
+            <div class="retro-impact" style="font-size:48px; color:#E6A832;">PF</div>
+            <div class="retro-mono" style="font-size:28px; color:#FFF; margin-top:6px;">PubFig</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Global Retro Textures + Safe-zone Subtitles -->
+      <div class="halftone-overlay"></div>
+      <div class="retro-vignette"></div>
+      <div class="film-grain"></div>
+      <div id="sub-bar"><span class="sub-pill" id="sub-text"></span></div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const MK = MotionKit(tl, { fps: 30 });
+      const CF = CreatorFX(tl, { root: "#root", fps: 30 });
+
+      const SUBS = [
+        [0.20, 4.68, "Upgrade your scientific research skills & master modern tools"],
+        [4.98, 9.65, "Advanced Scientific Data Analysis & Research Software Applications"],
+        [9.80, 17.49, "Vidyothini Edutech × Dept. of Chemistry & IQAC, Tumkur University"],
+        [17.89, 21.82, "Six-day programme covering 6 core areas of scientific research"],
+        [22.12, 25.23, "PXRD Crystal Structure Refinement using FullProf"],
+        [25.45, 29.77, "FTIR, UV-Visible & XPS Data Analysis using OriginPro"],
+        [29.98, 35.35, "Thermal Analysis: TGA, DTA, DSC and DTG"],
+        [35.57, 38.79, "NMR Processing & Interpretation using TopSpin"],
+        [39.01, 42.85, "Molecular Docking & Protein-Ligand Analysis via AutoDock Vina"],
+        [43.07, 46.70, "Publication-Quality Figure Design for your research"],
+        [47.10, 54.82, "75% hands-on training and 25% theory"],
+        [55.12, 63.67, "Online via Google Meet · 7–12 Dec 2026 · 6 PM – 8 PM IST"],
+        [63.97, 71.63, "Fee: ₹750 or $15 USD · Last date to register: 5th Dec 2026"],
+        [71.93, 81.58, "For UG/PG students, scholars, postdocs, faculty & R&D scientists"],
+        [81.98, 86.80, "Take the next step — Register now with Vidyothini Edutech!"]
+      ];
+      SUBS.forEach(([s, e, txt]) => {
+        tl.call(() => { document.getElementById("sub-text").textContent = txt; }, null, s);
+        tl.fromTo("#sub-bar", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }, s);
+        tl.to("#sub-bar", { opacity: 0, duration: 0.18 }, e - 0.18);
+      });
+
+      // Dark ink subtitles on cream paper stage (22.10 - 35.55s)
+      tl.set("#sub-text", { color: "#1D1610", textShadow: "0 2px 10px rgba(255,255,255,0.85)" }, 22.10);
+      tl.set("#sub-text", { color: "#F4ECDD", textShadow: "0 4px 18px rgba(0,0,0,0.85), 0 1px 4px rgba(0,0,0,0.95)" }, 35.55);
+
+      function drawStroke(sel, t, dur) {
+        const el = document.querySelector(sel);
+        if (!el) return;
+        const len = el.getTotalLength ? el.getTotalLength() : 1200;
+        gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
+        tl.to(el, { strokeDashoffset: 0, duration: dur, ease: "power2.out" }, t);
+      }
+
+      // Stage 1
+      tl.set("#stage-gallery", { opacity: 1 }, 0);
+      tl.fromTo("#g-cone", { opacity: 0.3 }, { opacity: 1, duration: 1.2, ease: "power2.out" }, 0);
+      tl.fromTo("#b01-lead", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.20);
+      tl.fromTo("#b01-big", { opacity: 0, scale: 0.92, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: "back.out(1.4)" }, 0.45);
+      tl.fromTo("#b01-frame", { opacity: 0, y: 80, rotation: -3 }, { opacity: 1, y: 0, rotation: 0, duration: 0.7, ease: "power3.out" }, 0.85);
+      drawStroke("#b01-curve", 1.35, 1.5);
+      drawStroke("#b01-curve2", 1.9, 1.4);
+
+      tl.to("#b01-wrap", { opacity: 0, y: -40, duration: 0.35, ease: "power2.in" }, 4.68);
+      tl.set("#b02-wrap", { opacity: 1 }, 4.95);
+      tl.fromTo("#b02-badge", { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.5)" }, 4.98);
+      tl.fromTo("#b02-card", { opacity: 0, y: 70, rotation: 2.5 }, { opacity: 1, y: 0, rotation: 0, duration: 0.65, ease: "power3.out" }, 5.25);
+      tl.to("#b02-card", { scale: 1.02, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 6.1);
+
+      tl.to("#b02-wrap", { opacity: 0, scale: 0.95, duration: 0.3, ease: "power2.in" }, 9.55);
+      tl.set("#b03-wrap", { opacity: 1 }, 9.80);
+      tl.fromTo("#b03-head", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45 }, 9.80);
+      tl.fromTo("#b03-left", { opacity: 0, x: -90, rotation: -2.5 }, { opacity: 1, x: 0, rotation: 0, duration: 0.6, ease: "power3.out" }, 10.15);
+      tl.fromTo("#b03-assoc", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.7)" }, 11.45);
+      tl.fromTo("#b03-right", { opacity: 0, x: 90, rotation: 2.5 }, { opacity: 1, x: 0, rotation: 0, duration: 0.6, ease: "power3.out" }, 11.75);
+      tl.to("#b03-right", { y: -8, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: 1 }, 12.6);
+
+      // Stage 2: Terracotta Grid + Polaroids
+      tl.to("#stage-gallery", { opacity: 0, duration: 0.28 }, 17.65);
+      tl.set("#stage-terracotta", { opacity: 1 }, 17.85);
+      tl.fromTo("#terra-beam", { opacity: 0, rotation: -12 }, { opacity: 1, rotation: -6, duration: 0.8, ease: "power2.out" }, 17.89);
+      tl.fromTo("#t-polaroid-1", { rotation: -18, y: 40 }, { rotation: -10, y: 0, duration: 1.4, ease: "power2.out" }, 17.95);
+      tl.fromTo("#t-polaroid-2", { rotation: 18, y: -40 }, { rotation: 10, y: 0, duration: 1.4, ease: "power2.out" }, 17.95);
+      tl.fromTo("#b04-lead", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4 }, 17.95);
+      tl.fromTo("#b04-num", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.6)" }, 18.25);
+      tl.fromTo("#b04-sub", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 18.65);
+
+      // Stage 3: Cream Linen Paper Gallery
+      tl.to("#stage-terracotta", { opacity: 0, duration: 0.25 }, 21.88);
+      tl.set("#stage-paper", { opacity: 1 }, 22.10);
+      tl.fromTo("#paper-track", { x: 160, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 22.12);
+      drawStroke("#pxrd-path", 22.65, 1.5);
+      drawStroke("#pxrd-fit", 23.25, 1.3);
+
+      tl.to("#paper-track", { x: -930, duration: 0.65, ease: "power3.inOut" }, 25.45);
+      drawStroke("#spec-1", 26.0, 1.6);
+      drawStroke("#spec-2", 26.5, 1.5);
+
+      tl.to("#paper-track", { x: -1860, duration: 0.65, ease: "power3.inOut" }, 29.98);
+      drawStroke("#tga-curve", 30.55, 1.6);
+      drawStroke("#dsc-curve", 31.15, 1.6);
+
+      // Stage 4: Emerald Cutting Mat
+      tl.to("#stage-paper", { opacity: 0, duration: 0.25 }, 35.35);
+      tl.set("#stage-mat", { opacity: 1 }, 35.55);
+      tl.fromTo("#mat-header", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.4 }, 35.57);
+      tl.fromTo("#mcard-4", { opacity: 0, scale: 0.88, rotation: -3 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.55, ease: "back.out(1.4)" }, 35.65);
+      drawStroke("#nmr-path", 36.1, 1.6);
+
+      tl.to("#mcard-4", { opacity: 0, x: -140, duration: 0.3 }, 38.75);
+      tl.fromTo("#mcard-5", { opacity: 0, x: 140, rotation: 2.5 }, { opacity: 1, x: 0, rotation: 0, duration: 0.55, ease: "power3.out" }, 39.01);
+      tl.fromTo("#dock-ligand", { x: -60, y: -40, rotation: -18 }, { x: 0, y: 0, rotation: 0, duration: 1.1, ease: "power2.out" }, 39.5);
+
+      tl.to("#mcard-5", { opacity: 0, x: -140, duration: 0.3 }, 42.80);
+      tl.fromTo("#mcard-6", { opacity: 0, x: 140, rotation: -2 }, { opacity: 1, x: 0, rotation: 0, duration: 0.55, ease: "power3.out" }, 43.07);
+
+      // Stage 5: Deep Teal Volumetric Spotlight
+      tl.to("#stage-mat", { opacity: 0, duration: 0.28 }, 46.85);
+      tl.set("#stage-teal", { opacity: 1 }, 47.08);
+      tl.fromTo("#b11-card", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 47.15);
+      tl.fromTo("#b11-bar", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 1.0, ease: "power3.out" }, 47.7);
+      tl.to("#b11-card", { scale: 1.02, duration: 2.5, ease: "sine.inOut", yoyo: true, repeat: 1 }, 49.0);
+
+      tl.to("#b11-wrap", { opacity: 0, y: -40, duration: 0.3 }, 54.85);
+      tl.set("#b12-wrap", { opacity: 1 }, 55.10);
+      tl.fromTo("#b12-card", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.4)" }, 55.15);
+      tl.to("#b12-card", { scale: 1.02, duration: 2.8, ease: "sine.inOut", yoyo: true, repeat: 1 }, 56.5);
+
+      // Stage 6: Charcoal Kinetic Scatter + Real Logo + Fanned Cards Finale
+      tl.to("#stage-teal", { opacity: 0, duration: 0.28 }, 63.70);
+      tl.set("#stage-charcoal", { opacity: 1 }, 63.95);
+      tl.fromTo("#b13-price", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 64.2);
+      tl.fromTo("#b13-deadline", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 67.8);
+      tl.to("#b13-deadline", { scale: 1.05, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 68.8);
+
+      tl.to("#b13-wrap", { opacity: 0, duration: 0.25 }, 71.68);
+      tl.set("#b14-wrap", { opacity: 1 }, 71.93);
+      tl.fromTo("#kw-1", { opacity: 0, x: -70 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 72.5);
+      tl.fromTo("#kw-2", { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 74.2);
+      tl.fromTo("#kw-3", { opacity: 0, x: -70 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 75.8);
+      tl.fromTo("#kw-4", { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 77.2);
+      tl.fromTo("#kw-5", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.5)" }, 78.8);
+
+      tl.to("#b14-wrap", { opacity: 0, duration: 0.25 }, 81.70);
+      tl.set("#b15-wrap", { opacity: 1 }, 81.95);
+      tl.fromTo("#fan-1", { opacity: 0, y: -120, rotation: -22 }, { opacity: 1, y: 0, rotation: -12, duration: 0.55, ease: "back.out(1.5)" }, 82.10);
+      tl.fromTo("#fan-2", { opacity: 0, y: -120, rotation: 0 }, { opacity: 1, y: 0, rotation: 0, duration: 0.55, ease: "back.out(1.5)" }, 82.22);
+      tl.fromTo("#fan-3", { opacity: 0, y: -120, rotation: 22 }, { opacity: 1, y: 0, rotation: 12, duration: 0.55, ease: "back.out(1.5)" }, 82.34);
+      tl.fromTo("#fan-4", { opacity: 0, y: 120, rotation: 18 }, { opacity: 1, y: 0, rotation: 10, duration: 0.55, ease: "back.out(1.5)" }, 82.20);
+      tl.fromTo("#fan-5", { opacity: 0, y: 120, rotation: 0 }, { opacity: 1, y: 0, rotation: 0, duration: 0.55, ease: "back.out(1.5)" }, 82.32);
+      tl.fromTo("#fan-6", { opacity: 0, y: 120, rotation: -18 }, { opacity: 1, y: 0, rotation: -10, duration: 0.55, ease: "back.out(1.5)" }, 82.44);
+      tl.fromTo("#b15-logo-wrap", { opacity: 0, scale: 0.75 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, 82.00);
+      tl.fromTo("#b15-brand", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.4)" }, 82.25);
+      tl.fromTo("#b15-pill", { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, 83.20);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

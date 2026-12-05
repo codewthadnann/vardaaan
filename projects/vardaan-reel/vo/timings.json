@@ -1,0 +1,75 @@
+{
+  "total_dur": 75.79,
+  "lines": [
+    {
+      "id": "01_hook1",
+      "text": "AI ये कर लेगा, वो कर लेगा...",
+      "start": 0.25,
+      "end": 2.242,
+      "dur": 1.992
+    },
+    {
+      "id": "02_hook2",
+      "text": "AI ने editors को replace कर दिया, motion designers को replace कर दिया!",
+      "start": 2.422,
+      "end": 6.908,
+      "dur": 4.485
+    },
+    {
+      "id": "03_hook3",
+      "text": "अरे भाई, AI है कौन? और ये सब करेगा कैसे?",
+      "start": 7.128,
+      "end": 10.907,
+      "dur": 3.779
+    },
+    {
+      "id": "04_intro",
+      "text": "तो इसी सवाल का जवाब देने के लिए मैंने आपके लिए बनाया है एक GitHub repository, जिसका नाम है VARDAN.",
+      "start": 11.257,
+      "end": 17.739,
+      "dur": 6.482
+    },
+    {
+      "id": "05_repo1",
+      "text": "इसके अंदर मैंने अलग-अलग AI editing skills को एक जगह organize किया है. चलो दिखाता हूँ आपको!",
+      "start": 17.959,
+      "end": 25.415,
+      "dur": 7.456
+    },
+    {
+      "id": "06_repo2",
+      "text": "ये देखो इसका GitHub repository... और इसके अंदर मौजूद हैं अलग-अलग folders, skills और workflows.",
+      "start": 25.615,
+      "end": 32.732,
+      "dur": 7.117
+    },
+    {
+      "id": "07_skills1",
+      "text": "यहाँ आपको मिलेंगी 40 से भी ज्यादा skills, जो AI को अलग-अलग creative tasks करने में मदद करती हैं.",
+      "start": 32.982,
+      "end": 39.467,
+      "dur": 6.485
+    },
+    {
+      "id": "08_skills2",
+      "text": "चाहे video editing हो, sound design हो, motion graphics हो, visual effects हों या creative automation... हर काम के लिए अलग-अलग skills!",
+      "start": 39.647,
+      "end": 48.826,
+      "dur": 9.179
+    },
+    {
+      "id": "09_edit",
+      "text": "मतलब अब सिर्फ AI से बात नहीं करनी... आप उसे सही skills और workflows देकर professional creative tasks भी करवा सकते हो. और यही है VARDAN की असली ताकत!",
+      "start": 49.126,
+      "end": 59.794,
+      "dur": 10.668
+    },
+    {
+      "id": "10_cta",
+      "text": "तो अगर आपको भी VARDAN चाहिए, तो कमेंट करो VARDAN. मैं आपको इसका GitHub repository और इसे setup करने का step-by-step process भेज दूँगा. और हाँ, इसे save करना मत भूलना! मिलते हैं अगले वीडियो में.",
+      "start": 60.114,
+      "end": 75.193,
+      "dur": 15.078
+    }
+  ]
+}

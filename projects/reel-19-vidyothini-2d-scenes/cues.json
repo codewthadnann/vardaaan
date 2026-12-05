@@ -1,0 +1,17 @@
+[
+  { "t": 0.45, "cue": "pop", "fx": "Intro researcher & glowing screen" },
+  { "t": 4.98, "cue": "hit", "fx": "Programme title reveal" },
+  { "t": 9.80, "cue": "whoosh", "fx": "Vidyothini logo & Tumkur University" },
+  { "t": 17.89, "cue": "hit", "fx": "6 core areas wheel" },
+  { "t": 22.12, "cue": "whoosh", "fx": "PXRD X-ray beam & crystal" },
+  { "t": 25.45, "cue": "whoosh", "fx": "OriginPro prism & spectra" },
+  { "t": 29.98, "cue": "whoosh", "fx": "Thermal furnace & TGA/DSC" },
+  { "t": 35.57, "cue": "whoosh", "fx": "TopSpin NMR magnet" },
+  { "t": 39.01, "cue": "whoosh", "fx": "AutoDock Vina protein-ligand" },
+  { "t": 43.07, "cue": "whoosh", "fx": "Publication figure canvas" },
+  { "t": 47.10, "cue": "hit", "fx": "75% hands-on flask vs 25% theory" },
+  { "t": 55.12, "cue": "pop", "fx": "Google Meet & Dec 7-12 calendar" },
+  { "t": 63.97, "cue": "hit", "fx": "750 INR / $15 USD & 5 Dec stamp" },
+  { "t": 71.93, "cue": "pop", "fx": "Students, scholars & scientists" },
+  { "t": 81.98, "cue": "hit", "fx": "Vidyothini finale & CTA" }
+]

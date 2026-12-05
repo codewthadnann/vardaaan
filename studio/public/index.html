@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vardaan Studio — AI Video &amp; Reel Editor</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">S</span>
+          <span>
+            <span class="brand-name">Vardaan Studio</span>
+            <span class="brand-sub">AI VIDEO EDITOR</span>
+          </span>
+        </div>
+      <div class="project-bar">
+          <input id="project-title" type="text" value="Untitled Reel" placeholder="Project title..." />
+        <select id="aspect-select">
+          <option value="9:16">9:16 Reels / Shorts</option>
+          <option value="16:9">16:9 YouTube</option>
+          <option value="1:1">1:1 Square</option>
+          <option value="4:5">4:5 Portrait</option>
+        </select>
+      </div>
+      <div class="topbar-actions">
+          <div class="health" id="health"></div>
+          <button class="btn btn-secondary" id="btn-generate">Build preview</button>
+          <button class="btn btn-primary" id="btn-render">Render MP4 <span>↗</span></button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar">
+        <div class="side-section">
+          <div class="side-header">
+            <span>Projects</span>
+            <button class="btn-xs" id="btn-new-project">+ New</button>
+          </div>
+          <div class="project-list" id="project-list"></div>
+        </div>
+
+        <div class="side-section">
+          <div class="side-header">
+            <span>Edit style</span>
+            <span class="header-count">11 presets</span>
+          </div>
+          <div class="style-grid" id="style-grid"></div>
+        </div>
+
+        <div class="side-section">
+          <div class="side-header"><span>Customize</span></div>
+          <div class="custom-controls">
+            <label class="ctrl-row">
+              <span>Accent Color</span>
+              <input type="color" id="custom-accent" value="#38bdf8" />
+            </label>
+            <label class="ctrl-check">
+              <input type="checkbox" id="opt-captions" checked />
+              <span>Kinetic Captions</span>
+            </label>
+            <label class="ctrl-check">
+              <input type="checkbox" id="opt-cards" checked />
+              <span>Motion Beat Cards</span>
+            </label>
+            <label class="ctrl-check">
+              <input type="checkbox" id="opt-progress" checked />
+              <span>Top Progress Bar</span>
+            </label>
+            <label class="ctrl-check">
+              <input type="checkbox" id="opt-audio" checked />
+              <span>Auto SFX + Music (-14 LUFS)</span>
+            </label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER EDITOR -->
+      <section class="editor-pane">
+        <nav class="tabs">
+          <button class="tab active" data-tab="script"><span>01</span> Script &amp; Reel</button>
+          <button class="tab" data-tab="transcript"><span>02</span> Transcript</button>
+          <button class="tab" data-tab="beats"><span>03</span> Storyboard</button>
+          <button class="tab" data-tab="render"><span>04</span> Render &amp; QA</button>
+        </nav>
+
+        <!-- TAB 1: SCRIPT & REEL -->
+        <div class="tab-panel active" id="tab-script">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">SOURCE</p>
+                <h3>Upload a raw reel or footage</h3>
+              </div>
+              <span class="optional">Optional</span>
+            </div>
+            <p class="hint">Auto-transcribe talking-head footage and use it as the edit source.</p>
+            <div class="upload-zone" id="upload-zone">
+              <input type="file" id="file-input" accept="video/*,audio/*" hidden />
+              <span class="upload-icon">＋</span>
+              <div id="upload-status"><strong>Drop media here</strong><span>MP4 · MOV · WAV · MP3</span></div>
+            </div>
+            <div class="row-actions" id="upload-actions" hidden>
+              <button class="btn btn-secondary" id="btn-transcribe">Transcribe Everything</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">SCRIPT</p>
+                <h3>Paste your reel copy</h3>
+              </div>
+              <button class="btn btn-quiet" id="btn-tts">Generate voiceover</button>
+            </div>
+            <textarea id="script-input" rows="7" placeholder="Paste the script, hook, caption, or reel idea you want to turn into a video..."></textarea>
+            <div class="script-footer"><span id="script-count">0 words</span><span>Plain text or word-for-word caption copy</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">DIRECTION</p>
+                <h3>Describe the edit</h3>
+              </div>
+            </div>
+            <textarea id="prompt-input" rows="3" placeholder="e.g. Punchy hook, smooth zooms on key numbers, bold captions, and a dramatic ending..."></textarea>
+            <div class="row-actions">
+              <button class="btn btn-primary" id="btn-plan-build">Plan Storyboard &amp; Build Preview</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: TRANSCRIPT -->
+        <div class="tab-panel" id="tab-transcript">
+          <div class="card">
+            <div class="card-head">
+              <div><p class="eyebrow">TIMING</p><h3>Word-by-word transcript</h3></div>
+              <div class="row-actions" style="margin:0;">
+                <span class="count-label" id="words-count">0 words</span>
+                <button class="btn btn-secondary" id="btn-apply-words">Apply timings</button>
+              </div>
+            </div>
+            <div class="words-table" id="words-table"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: STORYBOARD -->
+        <div class="tab-panel" id="tab-beats">
+          <div class="card">
+            <div class="card-head">
+              <div><p class="eyebrow">STORYBOARD</p><h3>Visual beats &amp; SFX cues</h3></div>
+              <div class="row-actions" style="margin:0;">
+                <span class="count-label" id="beats-count">0 beats</span>
+                <button class="btn btn-secondary" id="btn-apply-beats">Update preview</button>
+              </div>
+            </div>
+            <div class="beats-list" id="beats-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: RENDER & QA -->
+        <div class="tab-panel" id="tab-render">
+          <div class="card">
+            <h3>Render Final Premiere-Safe MP4</h3>
+            <div class="row-actions">
+              <select id="render-target">
+                <option value="social">Social (H.264 CRF 17 — Reels/TikTok/Shorts)</option>
+                <option value="youtube">YouTube 1080p (H.264 14Mbps)</option>
+                <option value="youtube4k">YouTube 4K</option>
+                <option value="master">Master (ProRes 422 HQ)</option>
+              </select>
+              <button class="btn btn-primary" id="btn-render-final">Start Full Render + QA</button>
+            </div>
+            <pre class="log-box" id="render-logs">Ready to render. Click "Start Full Render + QA" to export your video.</pre>
+          </div>
+
+          <div class="card" id="final-video-card" style="display:none;">
+            <div class="card-head">
+              <h3>Finished Video</h3>
+              <a class="btn btn-primary" id="download-mp4" href="#" download>Download MP4</a>
+            </div>
+            <video id="final-video-player" controls playsinline class="final-video"></video>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT STAGE: LIVE PREVIEW -->
+      <aside class="stage-pane">
+        <div class="stage-header">
+          <span>Live HyperFrames Preview</span>
+          <span class="timecode" id="timecode">0.00s / 0.00s</span>
+        </div>
+        <div class="stage-viewport" id="stage-viewport">
+          <div class="preview-shell" id="stage-frame-wrap">
+            <iframe id="preview-frame" title="Live Preview"></iframe>
+            <div class="preview-empty" id="preview-empty">
+              <div><strong>No preview yet</strong>Paste a script or upload footage,<br />then build your preview.</div>
+            </div>
+          </div>
+        </div>
+        <div class="player-controls">
+          <button class="btn btn-secondary" id="btn-play">Play</button>
+          <button class="btn-xs" id="btn-restart">Restart</button>
+          <input type="range" id="scrubber" min="0" max="10" step="0.033" value="0" />
+        </div>
+      </aside>
+    </main>
+
+    <div class="status-toast" id="status-toast" hidden></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,237 @@
+macOS-27.2.1-arm64-arm-64bit-Mach-O | Python 3.15.2
+[PASS] python + numpy + pillow: Python 3.15.2, numpy 2.5.4, Pillow 13.0.0
+[PASS] node 22+: Node v24.22.3
+[PASS] ffmpeg: ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg deve (/opt/homebrew/bin/ffmpeg)
+[PASS] hyperframes: HyperFrames 0.9.106
+[PASS] skills found: 40 skills in /Users/adnan/Downloads/Vardaan-Edit-Kit/skills
+[PASS] scaffold project: /var/folders/nt/1gt_cfg14510tk106xdwtnvh0000gn/T/motionkit_selftest_0nzpz62b/proj
+[PASS] hyperframes check: lint + layout passed
+[PASS] render video: 0.18 MB, animation verified (frame difference 2.7)
+[PASS] sound design + mix: sfx + music + mix
+[PASS] finalize mp4: /Users/adnan/Downloads/Vardaan-Edit-Kit/selftest_video.mp4
+[PASS] QA: format, loudness, sync
+
+
+python + numpy + pillow took 0.1s
+$ node --version
+v24.22.3
+
+
+node 22+ took 0.0s
+$ /opt/homebrew/bin/ffmpeg -version
+ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers
+built with Apple clang version 21.0.0 (clang-2100.3.34.2)
+configuration: --prefix=/opt/homebrew/Cellar/ffmpeg/9.0.2_1 --enable-shared --enable-pthreads --enable-version3 --cc=clang --host-cflags= --host-ldflags= --enable-ffplay --enable-gpl --enable-libsvtav1 --enable-libopus --enable-libx264 --enable-libmp3lame --enable-libdav1d --enable-libvmaf --enable-libvpx --enable-libx265 --enable-openssl --enable-videotoolbox --enable-audiotoolbox --enable-neon
+libavutil      61.  1.102 / 61.  1.102
+libavcodec     63.  1.102 / 63.  1.102
+libavformat    63.  1.102 / 63.  1.102
+libavdevice    63.  1.102 / 63.  1.102
+libavfilter    12.  1.102 / 12.  1.102
+libswscale     10.  1.102 / 10.  1.102
+libswresample   7.  1.102 /  7.  1.102
+
+Exiting with exit code 0
+
+
+ffmpeg took 0.1s
+$ npx --yes hyperframes --version
+0.9.106
+
+
+hyperframes took 0.6s
+skills found took 0.0s
+$ /opt/homebrew/opt/python@3.15/bin/python3.15 /Users/adnan/Downloads/Vardaan-Edit-Kit/skills/vardaan-fx/scripts/new_project.py /var/folders/nt/1gt_cfg14510tk106xdwtnvh0000gn/T/motionkit_selftest_0nzpz62b/proj --aspect 16:9 --duration 3
+downloading gsap.min.js
+downloading InterTight.ttf
+downloading InstrumentSerif-Italic.ttf
+downloading JetBrainsMono.ttf
+downloading PlayfairDisplay-Italic.ttf
+downloading Montserrat.ttf
+downloading Anton.ttf
+downloading Poppins-Bold.ttf
+downloading DMSerifDisplay-Italic.ttf
+project ready: /var/folders/nt/1gt_cfg14510tk106xdwtnvh0000gn/T/motionkit_selftest_0nzpz62b/proj  (1920x1080, 3.0s)
+
+
+scaffold project took 12.5s
+$ npx --yes hyperframes check
+◆  Checking proj
+
+Lint
+  ◇ 0 errors, 0 warnings
+
+Runtime
+  ◇ 0 errors, 0 warnings
+
+Layout
+  ◇ 0 issues across 9 sample(s)
+
+Motion
+  ◇ 0 errors, 0 warnings
+
+Contrast
+  ◇ 10/10 text checks pass WCAG AA
+
+Craft
+  ⚠ first_frame_empty: Frame 0 shows only the background, and the first frame is the thumbnail on social players: have the title or key image already on screen at 0 s instead of entering from nothing; see references/review.md.
+    index.html [data-composition-id] t=0s
+  ⚠ line_unread: The film's last line "Self-test café ✓" (3 words) is on screen 1.64 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.
+    index.html #c1 t=1.367s
+  ⚠ line_unread: The film's last line "one" (1 word) is on screen 1.64 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.
+    index.html #mkcw3 t=1.367s
+  ⚠ line_unread: The film's last line "PROMPT" (1 word) is on screen 1.36 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.
+    index.html #mkcw4 t=1.641s
+  0 error(s), 4 warning(s), 0 info(s)
+
+Audio
+  ℹ audio_none: The film has no sound: no clip in it plays audio.
+    index.html [data-composition-id] t=0s
+  0 error(s), 0 warning(s), 1 info(s)
+
+Snapshots
+  ◇ disabled
+
+◇  Check passed
+Report: /private/var/folders/nt/1gt_cfg14510tk106xdwtnvh0000gn/T/motionkit_selftest_0nzpz62b/proj/.hyperframes/artifacts/checks/4c5ad048-1921-4921-b8e2-13b128d69791.json
+Revision: none (unversioned)
+
+[hyperframes] check: the report is saved to /private/var/folders/nt/1gt_cfg14510tk106xdwtnvh0000gn/T/motionkit_selftest_0nzpz62b/proj/.hyperframes/artifacts/checks/4c5ad048-1921-4921-b8e2-13b128d69791.json when the check ends, unless a warning says it could not be saved
+[hyperframes] check: starting Chrome
+[hyperframes] browserGpuMode probe → hardware (WebGL renderer vendor="Google Inc. (Apple)" renderer="ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)")
+[hyperframes] check: loading the page
+[hyperframes] check: waiting for the page to be ready
+[hyperframes] check: checking samples
+[hyperframes] check: samples 1/9
+[hyperframes] check: samples 2/9
+[hyperframes] check: samples 3/9
+[hyperframes] check: samples 4/9
+[hyperframes] check: samples 5/9
+[hyperframes] check: samples 6/9
+[hyperframes] check: samples 7/9
+[hyperframes] check: samples 8/9
+[hyperframes] check: samples 9/9
+[hyperframes] check: running the overlap pass
+[hyperframes] check: craft 1/24
+[hyperframes] check: craft 2/24
+[hyperframes] check: craft 3/24
+[hyperframes] check: craft 4/24
+[hyperframes] check: craft 5/24
+[hyperframes] check: craft 6/24
+[hyperframes] check: craft 7/24
+[hyperframes] check: craft 8/24
+[hyperframes] check: craft 9/24
+[hyperframes] check: craft 10/24
+[hyperframes] check: craft 11/24
+[hyperframes] check: craft 12/24
+[hyperframes] check: craft 13/24
+[hyperframes] check: craft 14/24
+[hyperframes] check: craft 15/24
+[hyperframes] check: craft 16/24
+[hyperframes] check: craft 17/24
+[hyperframes] check: craft 18/24
+[hyperframes] check: craft 19/24
+[hyperframes] check: craft 20/24
+[hyperframes] check: craft 21/24
+[hyperframes] check: craft 22/24
+[hyperframes] check: craft 23/24
+[hyperframes] check: craft 24/24
+[hyperframes] check: overlap 1/3
+[hyperframes] check: overlap 2/3
+[hyperframes] check: overlap 3/3
+[hyperframes] check: checking samples
+[hyperframes] check: analyze 0/3
+[hyperframes] check: analyzing the samples
+[hyperframes] check: analyze 1/3
+[hyperframes] check: analyze 2/3
+
+hyperframes check took 6.8s
+$ npx --yes hyperframes render -o /var/folders/nt/1gt_cfg14510tk106xdwtnvh0000gn/T/motionkit_selftest_0nzpz62b/silent.mp4
+░░░░░░░░░░  33%  Streaming frame 13/90
+@hf-progress {"code":"capture","done":13,"total":90,"pct":33}
+  ████████░░░░░░░░░░░░░░░░░  35%  Streaming frame 16/90
+@hf-progress {"code":"capture","done":16,"total":90,"pct":35}
+  █████████░░░░░░░░░░░░░░░░  38%  Streaming frame 22/90
+@hf-progress {"code":"capture","done":22,"total":90,"pct":38}
+  ██████████░░░░░░░░░░░░░░░  41%  Streaming frame 26/90
+@hf-progress {"code":"capture","done":26,"total":90,"pct":41}
+  ███████████░░░░░░░░░░░░░░  45%  Streaming frame 32/90
+@hf-progress {"code":"capture","done":32,"total":90,"pct":45}
+  ████████████░░░░░░░░░░░░░  48%  Streaming frame 38/90
+@hf-progress {"code":"capture","done":38,"total":90,"pct":48}
+  ████████████░░░░░░░░░░░░░  50%  Streaming frame 41/90
+@hf-progress {"code":"capture","done":41,"total":90,"pct":50}
+  █████████████░░░░░░░░░░░░  54%  Streaming frame 47/90
+@hf-progress {"code":"capture","done":47,"total":90,"pct":54}
+  ██████████████░░░░░░░░░░░  57%  Streaming frame 53/90
+@hf-progress {"code":"capture","done":53,"total":90,"pct":57}
+  ███████████████░░░░░░░░░░  60%  Streaming frame 58/90
+@hf-progress {"code":"capture","done":58,"total":90,"pct":60}
+  ████████████████░░░░░░░░░  67%  Streaming frame 69/90
+@hf-progress {"code":"capture","done":69,"total":90,"pct":67}
+  █████████████████░░░░░░░░  71%  Streaming frame 76/90
+@hf-progress {"code":"capture","done":76,"total":90,"pct":71}
+  ██████████████████░░░░░░░  75%  Streaming frame 82/90
+@hf-progress {"code":"capture","done":82,"total":90,"pct":75}
+  ███████████████████░░░░░░  79%  Streaming frame 88/90
+@hf-progress {"code":"capture","done":88,"total":90,"pct":79}
+  ████████████████████░░░░░  80%  Streaming frame 90/90
+@hf-progress {"code":"capture","done":90,"total":90,"pct":80}
+  ████████████████████░░░░░  80%  Encoding frame 0/90
+@hf-progress {"code":"encode","done":0,"total":90,"pct":80}
+  █████████████████████░░░░  84%  Encoding frame 40/90
+@hf-progress {"code":"encode","done":40,"total":90,"pct":84}
+  ██████████████████████░░░  90%  Encoding frame 90/90
+@hf-progress {"code":"encode","done":90,"total":90,"pct":90}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":3,"pct":90}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":3,"total":3,"pct":99}
+  █████████████████████████  100%  Render complete
+
+◇  /var/folders/nt/1gt_cfg14510tk106xdwtnvh0000gn/T/motionkit_selftest_0nzpz62b/silent.mp4
+   175.5 KB · 3.0s video · rendered in 9.7s
+   screenshot capture · hardware gpu · compile 0.2s · extract 0.0s · audio 0.0s · probe 0.0s · setup 2.9s · capture 6.5s · encode (during capture) 6.5s · assemble 0.0s
+   Keep editing by chatting with Framey in the HyperFrames desktop app → https://hyperframes.studio/studio/download?src=cli
+  [hyperframes] Agent feedback: hyperframes feedback --rating <0-10> --comment "..."
+@hf-result {"version":1,"operation":"render","reference_background":{"kind":"solid","rgb":[4,8,15]}}
+
+totalFrames":90,"framesCompleted":0,"captureMode":"screenshot","captureOperation":"captureScreenshot"}
+[INFO] [Render:trace] {"renderJobId":"8c1d37cb-b644-434a-a1a9-668db4f28e93","phase":"capture_calibration","status":"checkpoint","elapsedMs":3106,"message":"resolved","forceScreenshot":true,"browserGpuMode":"hardware","multiplier":null,"p95Ms":null,"medianMs":null}
+[INFO] [Render] Low-memory profile, pinning to 1 capture worker (auto-worker calibration skipped). {"renderJobId":"8c1d37cb-b644-434a-a1a9-668db4f28e93"}
+[INFO] [Render:trace] {"renderJobId":"8c1d37cb-b644-434a-a1a9-668db4f28e93","phase":"worker_resolution","status":"checkpoint","elapsedMs":3106,"message":"resolved","workerCount":1}
+[INFO] streaming-encode gate {"renderJobId":"8c1d37cb-b644-434a-a1a9-668db4f28e93","enabled":true,"reason":"single_worker","configFlag":true,"durationCapEnabled":false,"outputFormat":"mp4","workerCount":1,"durationSeconds":3,"maxDurationSeconds":240}
+[INFO] [Render:trace] {"renderJobId":"8c1d37cb-b644-434a-a1a9-668db4f28e93","phase":"capture_strategy","status":"checkpoint","elapsedMs":3107,"message":"resolved","workerCount":1,"forceScreenshot":true,"captureBeyondViewport":null,"useStreamingEncode":true,"useLayeredComposite":false,"usePageSideCompositing":false,"hasHdrContent":false,"hasShaderTransitions":false,"isPngSequence":false}
+[INFO] [Render:trace] {"renderJobId":"8c1d37cb-b644-434a-a1a9-668db4f28e93","phase":"capture_streaming","status":"start","elapsedMs":3107,"stagePhase":"capturing","workerCount":1,"forceScreenshot":true,"totalFrames":90,"framesCompleted":0,"captureMode":"screenshot","captureOperation":"captureScreenshot"}
+[engine] fast capture falls back to screenshot: render-mode compatibility hint forced screenshot capture (e.g. raw requestAnimationFrame composition).
+[static-dedup] reused 8/90 frame(s) (9%), est. ~472ms saved (avg 59ms/frame)
+[INFO] [Render:trace] {"renderJobId":"8c1d37cb-b644-434a-a1a9-668db4f28e93","phase":"capture_streaming","status":"end","elapsedMs":9590,"durationMs":6483,"stagePhase":"capturing","workerCount":1,"forceScreenshot":true,"totalFrames":90,"framesCompleted":90,"captureMode":"screenshot","captureOperation":"encode"}
+[INFO] [Render:trace] {"renderJobId":"8c1d37cb-b644-434a-a1a9-668db4f28e93","phase":"assemble","status":"start","elapsedMs":9590,"stagePhase":"capturing","hasAudio":false,"workerCount":1,"forceScreenshot":true,"totalFrames":90,"framesCompleted":90,"captureMode":"screenshot","captureOperation":"encode"}
+[INFO] [Render:trace] {"renderJobId":"8c1d37cb-b644-434a-a1a9-668db4f28e93","phase":"assemble","status":"end","elapsedMs":9634,"durationMs":44,"stagePhase":"capturing","hasAudio":false,"workerCount":1,"forceScreenshot":true,"totalFrames":90,"framesCompleted":90,"captureMode":"screenshot","captureOperation":"encode"}
+[INFO] [Render:trace] {"renderJobId":"8c1d37cb-b644-434a-a1a9-668db4f28e93","phase":"pipeline","status":"checkpoint","elapsedMs":9702,"message":"artifact validated","totalElapsedMs":9702}
+
+render video took 37.0s
+$ /opt/homebrew/opt/python@3.15/bin/python3.15 /Users/adnan/Downloads/Vardaan-Edit-Kit/skills/vardaan-sound/scripts/sfx_music.py --cues /var/folders/nt/1gt_cfg14510tk106xdwtnvh0000gn/T/motionkit_selftest_0nzpz62b/cues.json --dur 3 --out /var/folders/nt/1gt_cfg14510tk106xdwtnvh0000gn/T/motionkit_selftest_0nzpz62b/audio
+cue   1.30s click    transient placed at  1.300s  (off 0.0 ms)
+cue   0.80s pop      transient placed at  0.800s  (off 0.0 ms)
+
+
+$ /opt/homebrew/opt/python@3.15/bin/python3.15 /Users/adnan/Downloads/Vardaan-Edit-Kit/skills/vardaan-sound/scripts/mix.py --music /var/folders/nt/1gt_cfg14510tk106xdwtnvh0000gn/T/motionkit_selftest_0nzpz62b/audio/music_raw.wav --sfx /var/folders/nt/1gt_cfg14510tk106xdwtnvh0000gn/T/motionkit_selftest_0nzpz62b/audio/sfx.wav --dur 3 --out /var/folders/nt/1gt_cfg14510tk106xdwtnvh0000gn/T/motionkit_selftest_0nzpz62b/audio/mix.wav
+music   -20.9 LUFS  peak   -9.0 dBFS
+sfx     -38.5 LUFS  peak  -16.8 dBFS
+MIX     -20.8 LUFS  peak  -12.0 dBFS
+
+
+sound design + mix took 2.3s
+$ /opt/homebrew/opt/python@3.15/bin/python3.15 /Users/adnan/Downloads/Vardaan-Edit-Kit/skills/vardaan-fx/scripts/finalize.py --video /var/folders/nt/1gt_cfg14510tk106xdwtnvh0000gn/T/motionkit_selftest_0nzpz62b/silent.mp4 --audio /var/folders/nt/1gt_cfg14510tk106xdwtnvh0000gn/T/motionkit_selftest_0nzpz62b/audio/mix.wav --out /Users/adnan/Downloads/Vardaan-Edit-Kit/selftest_video.mp4
+['Duration: 00:00:03.00, start: 0.000000, bitrate: 569 kb/s', 'Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1920x1080 [SAR 1:1 DAR 16:9], 326 kb/s, 30 fps, 30 tbr, 15360 tbn (default)']
+0.2 MB -> /Users/adnan/Downloads/Vardaan-Edit-Kit/selftest_video.mp4
+
+
+finalize mp4 took 0.6s
+$ /opt/homebrew/opt/python@3.15/bin/python3.15 /Users/adnan/Downloads/Vardaan-Edit-Kit/skills/vardaan-qa/scripts/qa.py /Users/adnan/Downloads/Vardaan-Edit-Kit/selftest_video.mp4 --expect 1920x1080 --lufs -20 --cues /var/folders/nt/1gt_cfg14510tk106xdwtnvh0000gn/T/motionkit_selftest_0nzpz62b/cues.json --sfx /var/folders/nt/1gt_cfg14510tk106xdwtnvh0000gn/T/motionkit_selftest_0nzpz62b/audio/sfx.wav
+[PASS] format: 1920x1080 @ 30 fps, audio=yes
+[PASS] loudness: -20.8 LUFS (target -20.0), true peak -12.0 dBFS
+[PASS] sync: worst SFX offset 0.0 ms (limit 33 ms)
+
+
+QA took 0.3s

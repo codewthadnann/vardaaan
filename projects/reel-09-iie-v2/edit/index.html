@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #f7f9ff;
+        --line: #e5ebf7;
+        --navy: #0b1340;
+        --cobalt: #1d39f2;
+        --muted: #64748b;
+        --green: #10b981;
+        --red: #ef4444;
+        --font-display: "Inter", sans-serif;
+        --font-serif: "Playfair Display", Georgia, serif;
+        --font-mono: "JetBrains Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg);
+      }
+      #root {
+        position: relative; width: 1080px; height: 1920px; overflow: hidden;
+        background-color: var(--bg);
+        background-image: repeating-linear-gradient(
+          to bottom, transparent 0px, transparent 54px, var(--line) 54px, var(--line) 56px
+        );
+        font-family: var(--font-display);
+      }
+      #wm {
+        position: absolute; top: 94px; left: 72px; z-index: 15;
+        font-size: 24px; font-weight: 800; color: #94a3b8; letter-spacing: 0.03em;
+      }
+      .stage-clip { position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 5; }
+      .stage-in { width: 100%; height: 100%; position: relative; perspective: 1200px; }
+
+      .step-pill {
+        position: absolute; top: 205px; left: 50%; transform: translateX(-50%);
+        background: #ffffff; border: 1px solid #e2e8f0; border-radius: 99px;
+        padding: 10px 26px 10px 12px; display: flex; align-items: center; gap: 12px;
+        box-shadow: 0 10px 28px rgba(11, 19, 64, 0.08);
+        font-size: 22px; font-weight: 800; color: var(--navy); letter-spacing: 0.06em;
+      }
+      .step-num { background: var(--cobalt); color: #fff; border-radius: 99px; padding: 6px 14px; font-size: 20px; font-weight: 800; }
+
+      .hl-title {
+        position: absolute; top: 305px; left: 70px; right: 70px; text-align: center;
+        font-size: 62px; font-weight: 900; line-height: 1.25; color: var(--navy); letter-spacing: -0.02em;
+      }
+      .w-pill {
+        display: inline-block; background: var(--cobalt); color: #ffffff;
+        padding: 4px 18px 8px; border-radius: 14px; margin: 2px 3px;
+      }
+      .serif-strike {
+        font-family: var(--font-serif); font-style: italic; font-weight: 500;
+        color: #94a3b8; text-decoration: line-through; text-decoration-thickness: 4px;
+      }
+      .bg-num {
+        position: absolute; right: 24px; top: 960px; z-index: 1;
+        font-size: 340px; font-weight: 900; line-height: 1;
+        color: transparent; -webkit-text-stroke: 3px rgba(29, 57, 242, 0.14); pointer-events: none;
+      }
+
+      /* Browser Window + Fanning Stack (frame_02 style) */
+      .browser-win {
+        position: absolute; left: 75px; top: 610px; width: 560px; height: 540px; z-index: 6;
+        background: #ffffff; border-radius: 22px; border: 1px solid #e2e8f0;
+        box-shadow: 0 28px 65px rgba(11, 19, 64, 0.12); overflow: hidden;
+      }
+      .browser-top {
+        height: 44px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+        display: flex; align-items: center; padding: 0 18px; gap: 8px;
+      }
+      .dot-r { width: 11px; height: 11px; border-radius: 50%; background: #ef4444; }
+      .dot-y { width: 11px; height: 11px; border-radius: 50%; background: #f59e0b; }
+      .dot-g { width: 11px; height: 11px; border-radius: 50%; background: #10b981; }
+      .url-bar { flex: 1; height: 24px; background: #eef2ff; border-radius: 6px; margin-left: 10px; font-size: 13px; color: #64748b; display: flex; align-items: center; padding: 0 10px; }
+
+      .stack-card {
+        position: absolute; right: 75px; width: 320px; height: 120px;
+        background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px;
+        padding: 20px 24px; box-shadow: 0 14px 34px rgba(11, 19, 64, 0.08);
+        font-size: 23px; font-weight: 800; color: var(--navy);
+      }
+
+      /* Realistic iPhone Bezel Mockup (frame_06 & frame_15 style) */
+      .iphone {
+        position: absolute; left: 50%; top: 530px; transform: translateX(-50%);
+        width: 470px; height: 920px; border-radius: 64px;
+        background: #111827; padding: 18px; z-index: 6;
+        box-shadow: 0 36px 90px rgba(11, 19, 64, 0.22);
+      }
+      .iphone-screen {
+        width: 100%; height: 100%; border-radius: 48px; background: #f8fafc;
+        overflow: hidden; position: relative; display: flex; flex-direction: column;
+      }
+      .iphone-notch {
+        width: 140px; height: 32px; background: #111827; border-radius: 20px;
+        margin: 14px auto 10px;
+      }
+
+      /* Attendance-style List Card (frame_11 style) */
+      .list-card {
+        position: absolute; left: 100px; right: 100px; top: 560px; z-index: 6;
+        background: #ffffff; border: 1px solid #e2e8f0; border-radius: 28px;
+        padding: 34px; box-shadow: 0 28px 70px rgba(11, 19, 64, 0.10);
+      }
+      .list-row {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 18px 20px; border-radius: 14px; margin-top: 12px;
+        font-size: 25px; font-weight: 700; color: var(--navy);
+      }
+      .list-row.err { background: #fef2f2; }
+      .sq-badge {
+        width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+        font-weight: 900; font-size: 22px;
+      }
+      .sq-ok { background: #dcfce7; color: #16a34a; }
+      .sq-err { background: #ef4444; color: #ffffff; }
+
+      /* Hub-and-Spoke Tiles (frame_20 style) */
+      .hub-tile {
+        width: 155px; height: 155px; border-radius: 30px; background: #ffffff;
+        border: 1px solid #e2e8f0; box-shadow: 0 18px 45px rgba(11, 19, 64, 0.09);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+        font-size: 22px; font-weight: 800; color: var(--navy);
+      }
+      .hub-tile.primary {
+        width: 210px; height: 210px; background: var(--cobalt); color: #ffffff;
+        border: none; box-shadow: 0 26px 65px rgba(29, 57, 242, 0.34);
+      }
+
+      /* Subtitles */
+      #captions-layer { position: absolute; inset: 0; z-index: 25; pointer-events: none; }
+      .cap-clip { position: absolute; left: 85px; right: 85px; bottom: 230px; display: flex; justify-content: center; align-items: center; }
+      .cap-in {
+        text-align: center; font-size: 44px; font-weight: 800; line-height: 1.25;
+        color: var(--navy); background: rgba(255,255,255,0.94); border: 1px solid #dbe4f5;
+        padding: 14px 28px; border-radius: 18px; box-shadow: 0 12px 32px rgba(11,19,64,0.08); opacity: 0;
+      }
+      .cap-in .b { color: var(--cobalt); }
+      .cap-in .r { color: var(--red); }
+      .cap-in .g { color: #059669; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="106.026" data-width="1080" data-height="1920">
+      <audio id="master-audio" src="assets/audio_mix.wav" data-start="0" data-duration="106.026"></audio>
+      <div id="wm" data-layout-allow-occlusion>integration integrity</div>
+
+      <!-- SCENE 1: Browser + Fanning Stack (0.00 - 13.154s) -->
+      <div id="sc1" class="clip stage-clip" data-start="0" data-duration="13.154" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc1-in" class="stage-in">
+          <div id="sc1-pill" class="step-pill"><span class="step-num">1/7</span><span>SYSTEMS</span></div>
+          <div id="sc1-title" class="hl-title">Your company<br/><span id="p1a" class="w-pill">runs</span> <span id="p1b" class="w-pill">on</span> <span id="p1c" class="serif-strike">silos</span></div>
+          <div id="bg-01" class="bg-num" data-layout-allow-occlusion>01</div>
+          <div id="s1-browser" class="browser-win">
+            <div class="browser-top"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span><div class="url-bar">app.yourcompany.io</div></div>
+            <div style="padding:26px;">
+              <div id="s1-hero-box" style="background:linear-gradient(135deg,#1d39f2,#4338ca); color:#fff; border-radius:16px; padding:26px;">
+                <div style="font-size:16px; letter-spacing:0.1em; opacity:0.8;">CONNECTED STACK</div>
+                <div style="font-size:34px; font-weight:900; margin-top:6px;">4 Core Systems</div>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:20px;">
+                <div id="b-tile-1" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:18px; font-weight:800; color:var(--navy);">📊 Sales CRM</div>
+                <div id="b-tile-2" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:18px; font-weight:800; color:var(--navy);">💳 Payments</div>
+                <div id="b-tile-3" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:18px; font-weight:800; color:var(--navy);">👤 Customers</div>
+                <div id="b-tile-4" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:18px; font-weight:800; color:var(--navy);">⚙️ Operations</div>
+              </div>
+            </div>
+          </div>
+          <!-- Fanning Stack -->
+          <div id="st-4" class="stack-card" style="top:760px; opacity:0.5;">Operations Sync</div>
+          <div id="st-3" class="stack-card" style="top:725px; opacity:0.7;">Customer Updates</div>
+          <div id="st-2" class="stack-card" style="top:690px; opacity:0.85;">Payment Webhooks</div>
+          <div id="st-1" class="stack-card" style="top:655px;">Daily Events<div style="height:10px; width:70%; background:#e2e8f0; border-radius:5px; margin-top:16px;"></div></div>
+        </div>
+      </div>
+
+      <!-- SCENE 2: iPhone Mockup + Hand-Drawn Circle (13.154 - 32.803s) -->
+      <div id="sc2" class="clip stage-clip" data-start="13.154" data-duration="19.649" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc2-in" class="stage-in">
+          <div id="sc2-pill" class="step-pill"><span class="step-num">2/7</span><span>HIDDEN PROBLEM</span></div>
+          <div id="sc2-title" class="hl-title">Dashboard looks <span id="p2a" class="w-pill">green</span><br/>while data fails</div>
+          <div id="bg-02" class="bg-num" data-layout-allow-occlusion>02</div>
+          <div id="s2-phone" class="iphone">
+            <div class="iphone-screen">
+              <div class="iphone-notch"></div>
+              <div style="padding:18px 24px; background:#fff; border-bottom:1px solid #e2e8f0; font-weight:900; font-size:24px; color:var(--navy);">Sync Monitor</div>
+              <div style="padding:22px;">
+                <div id="s2-green-box" style="background:#ecfdf5; border:1px solid #10b981; border-radius:18px; padding:20px; margin-bottom:20px;">
+                  <div style="font-size:18px; font-weight:800; color:#059669;">● ALL GREEN</div>
+                  <div style="font-size:26px; font-weight:900; color:var(--navy); margin-top:4px;">Payment: Successful!</div>
+                </div>
+                <div id="s2-rec-box" style="background:#fff; border:1px solid #e2e8f0; border-radius:18px; padding:20px; position:relative;">
+                  <div style="font-size:18px; color:#64748b; font-weight:800;">DESTINATION RECORDS</div>
+                  <div id="s2-r1" style="font-size:22px; font-weight:700; color:var(--navy); margin-top:14px;">Plan: DUPLICATE ×2</div>
+                  <div id="s2-r2" style="font-size:22px; font-weight:700; color:var(--navy); margin-top:10px;">Status: OUTDATED</div>
+                  <div id="s2-r3" style="font-size:23px; font-weight:900; color:#dc2626; margin-top:12px;">Invoice: MISSING (null)</div>
+                  <!-- Hand-drawn SVG circle around MISSING -->
+                  <svg width="360" height="70" viewBox="0 0 360 70" style="position:absolute; left:10px; bottom:4px; pointer-events:none;">
+                    <ellipse id="draw-circle" cx="170" cy="35" rx="158" ry="26" fill="none" stroke="#1d39f2" stroke-width="5" stroke-dasharray="620" stroke-dashoffset="620" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 3: Introducing Startup (32.803 - 48.795s) -->
+      <div id="sc3" class="clip stage-clip" data-start="32.803" data-duration="15.992" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc3-in" class="stage-in">
+          <div id="sc3-pill" class="step-pill"><span class="step-num">3/7</span><span>OUR STARTUP</span></div>
+          <div id="sc3-title" class="hl-title"><span id="p3a" class="w-pill">Integration</span><br/><span id="p3b" class="w-pill">Integrity</span> Engine</div>
+          <div id="bg-03" class="bg-num" data-layout-allow-occlusion>03</div>
+          <div id="s3-card" class="list-card">
+            <div style="font-size:22px; color:var(--cobalt); font-family:var(--font-mono); font-weight:800; margin-bottom:16px;">INDEPENDENT VERIFICATION LAYER</div>
+            <div id="s3-r1" class="list-row" style="background:#ecfdf5;"><span>1. Arrived at Destination</span><div id="s3-b1" class="sq-badge sq-ok">✓</div></div>
+            <div id="s3-r2" class="list-row" style="background:#ecfdf5;"><span>2. Complete Record</span><div id="s3-b2" class="sq-badge sq-ok">✓</div></div>
+            <div id="s3-r3" class="list-row" style="background:#ecfdf5;"><span>3. Expected Format</span><div id="s3-b3" class="sq-badge sq-ok">✓</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 4: Attendance-Style Record Comparison List (48.795 - 64.519s) -->
+      <div id="sc4" class="clip stage-clip" data-start="48.795" data-duration="15.724" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc4-in" class="stage-in">
+          <div id="sc4-pill" class="step-pill"><span class="step-num">4/7</span><span>HOW IT WORKS</span></div>
+          <div id="sc4-title" class="hl-title">Record <span id="p4a" class="w-pill">comparison</span><br/>across systems</div>
+          <div id="bg-04" class="bg-num" data-layout-allow-occlusion>04</div>
+          <div id="s4-card" class="list-card">
+            <div style="display:flex; justify-content:space-between; font-size:24px; font-weight:900; color:var(--navy); padding-bottom:14px; border-bottom:1px solid #e2e8f0;">
+              <span>Incident #104 · Field Check</span><span style="color:var(--muted); font-size:20px;">LIVE DIFF</span>
+            </div>
+            <div id="s4-r1" class="list-row"><span>customer_id</span><div class="sq-badge sq-ok">✓</div></div>
+            <div id="s4-r2" class="list-row err"><span>invoice_total (MISSING)</span><div class="sq-badge sq-err">!</div></div>
+            <div id="s4-r3" class="list-row err"><span>plan_tier (MISMATCH)</span><div class="sq-badge sq-err">!</div></div>
+            <div id="s4-r4" class="list-row err"><span>billing_row (DUPLICATE)</span><div class="sq-badge sq-err">!</div></div>
+            <div id="s4-r5" class="list-row"><span>updated_at</span><div class="sq-badge sq-ok">✓</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 5: iPhone Mockup + Toast Slide-Up (64.519 - 81.169s) -->
+      <div id="sc5" class="clip stage-clip" data-start="64.519" data-duration="16.650" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc5-in" class="stage-in">
+          <div id="sc5-pill" class="step-pill"><span class="step-num">5/7</span><span>SAFE REPAIR</span></div>
+          <div id="sc5-title" class="hl-title">Investigate &amp;<br/><span id="p5a" class="w-pill">approve</span> <span id="p5b" class="w-pill">replay</span></div>
+          <div id="bg-05" class="bg-num" data-layout-allow-occlusion>05</div>
+          <div id="s5-phone" class="iphone">
+            <div class="iphone-screen">
+              <div class="iphone-notch"></div>
+              <div style="padding:18px 24px; background:#fff; border-bottom:1px solid #e2e8f0; font-weight:900; font-size:24px; color:var(--navy);">Repair Workflow</div>
+              <div style="padding:24px;">
+                <div id="s5-rc" style="font-size:18px; color:#64748b; font-family:var(--font-mono);">ROOT CAUSE</div>
+                <div id="s5-rc-val" style="font-size:26px; font-weight:900; color:var(--navy); margin-top:4px;">Webhook Mapping Drift</div>
+                <div id="s5-prop" style="background:#eef2ff; border-radius:16px; padding:18px; margin-top:20px; border-left:5px solid var(--cobalt);">
+                  <div style="font-size:17px; color:var(--cobalt); font-weight:800;">PROPOSED REPAIR</div>
+                  <div style="font-size:21px; color:var(--navy); font-weight:700; margin-top:4px;">Replay with fixed schema</div>
+                </div>
+                <div id="s5-btn" style="background:var(--cobalt); color:#fff; text-align:center; padding:18px; border-radius:16px; font-size:24px; font-weight:900; margin-top:28px;">✓ Approve Replay</div>
+              </div>
+              <div id="s5-toast" style="position:absolute; left:18px; right:18px; bottom:24px; background:#ecfdf5; border:2px solid #10b981; border-radius:16px; padding:16px 20px; font-family:var(--font-mono); font-size:20px; font-weight:800; color:#065f46; text-align:center;">
+                📄 AuditTrail_104.json ✓
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 6: Hub-and-Spoke Ecosystem + Serif Strikethrough (81.169 - 94.504s) -->
+      <div id="sc6" class="clip stage-clip" data-start="81.169" data-duration="13.335" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc6-in" class="stage-in">
+          <div id="sc6-pill" class="step-pill"><span class="step-num">6/7</span><span>THE BIG IDEA</span></div>
+          <div id="sc6-title" class="hl-title">Systems shouldn't just<br/><span id="p6-strike" class="serif-strike">connect</span>,<br/>they need <span id="p6a" class="w-pill">trustworthy</span> <span id="p6b" class="w-pill">data</span></div>
+          <div id="bg-06" class="bg-num" data-layout-allow-occlusion>06</div>
+          <svg width="1080" height="1920" viewBox="0 0 1080 1920" style="position:absolute; inset:0; z-index:4;">
+            <g stroke="#1d39f2" stroke-width="4" stroke-dasharray="450" stroke-dashoffset="450" opacity="0.55">
+              <line id="hl-1" x1="540" y1="1080" x2="540" y2="780" />
+              <line id="hl-2" x1="540" y1="1080" x2="230" y2="960" />
+              <line id="hl-3" x1="540" y1="1080" x2="850" y2="960" />
+              <line id="hl-4" x1="540" y1="1080" x2="310" y2="1320" />
+              <line id="hl-5" x1="540" y1="1080" x2="770" y2="1320" />
+            </g>
+          </svg>
+          <div id="hub-center" style="position:absolute; left:435px; top:975px; z-index:6;" class="hub-tile primary"><span>🛡️</span><span>Integrity</span></div>
+          <div id="hub-t1" style="position:absolute; left:462px; top:700px; z-index:6;" class="hub-tile"><span>📊</span><span>Sales</span></div>
+          <div id="hub-t2" style="position:absolute; left:150px; top:880px; z-index:6;" class="hub-tile"><span>💳</span><span>Pay</span></div>
+          <div id="hub-t3" style="position:absolute; right:150px; top:880px; z-index:6;" class="hub-tile"><span>👤</span><span>CRM</span></div>
+          <div id="hub-t4" style="position:absolute; left:230px; top:1240px; z-index:6;" class="hub-tile"><span>🔍</span><span>Diff</span></div>
+          <div id="hub-t5" style="position:absolute; right:230px; top:1240px; z-index:6;" class="hub-tile"><span>📜</span><span>Audit</span></div>
+        </div>
+      </div>
+
+      <!-- SCENE 7: Final Brand Reveal (94.504 - 106.026s) -->
+      <div id="sc7" class="clip stage-clip" data-start="94.504" data-duration="11.522" data-track-index="0" data-layout-allow-overflow>
+        <div id="sc7-in" class="stage-in" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:80px;">
+          <div id="fin-badge" class="hub-tile primary" style="width:auto; height:auto; padding:50px 56px; border-radius:32px; text-align:center;">
+            <div style="font-size:58px; font-weight:900; line-height:1.1;">INTEGRATION<br/>INTEGRITY ENGINE</div>
+          </div>
+          <div id="fin-sub" style="margin-top:44px; text-align:center; font-size:36px; font-weight:900; color:var(--navy); letter-spacing:0.04em;">
+            VERIFY THE DATA.<br/><span style="color:var(--cobalt);">NOT JUST THE SYNC.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Synced Subtitles -->
+      <div id="captions-layer" data-track-kind="captions">
+        <div class="clip cap-clip" data-start="0.25" data-duration="5.2" data-track-index="2"><div id="c1" class="cap-in">Imagine running a company with <span class="b">multiple software systems</span>.</div></div>
+        <div class="clip cap-clip" data-start="5.50" data-duration="7.3" data-track-index="2"><div id="c2" class="cap-in">They all talk to each other... but there's <span class="r">one hidden problem</span>.</div></div>
+        <div class="clip cap-clip" data-start="13.15" data-duration="5.8" data-track-index="2"><div id="c3" class="cap-in">Payment says <span class="g">Successful!</span> — yet customer data never arrives.</div></div>
+        <div class="clip cap-clip" data-start="19.00" data-duration="7.5" data-track-index="2"><div id="c4" class="cap-in">Records get <span class="b">duplicated</span>, outdated, or simply <span class="r">disappear</span>.</div></div>
+        <div class="clip cap-clip" data-start="26.60" data-duration="5.9" data-track-index="2"><div id="c5" class="cap-in">And everything still looks <span class="g">green</span> on the dashboard.</div></div>
+        <div class="clip cap-clip" data-start="32.80" data-duration="7.2" data-track-index="2"><div id="c6" class="cap-in">Introducing <span class="b">Integration Integrity Engine</span>.</div></div>
+        <div class="clip cap-clip" data-start="40.10" data-duration="8.4" data-track-index="2"><div id="c7" class="cap-in">Verifying data arrived <span class="g">correctly, completely, in format</span>.</div></div>
+        <div class="clip cap-clip" data-start="48.80" data-duration="7.6" data-track-index="2"><div id="c8" class="cap-in">Comparing records to catch <span class="r">missing &amp; duplicate</span> data.</div></div>
+        <div class="clip cap-clip" data-start="56.50" data-duration="7.7" data-track-index="2"><div id="c9" class="cap-in">Showing engineering teams <span class="b">exactly where</span> it broke.</div></div>
+        <div class="clip cap-clip" data-start="64.52" data-duration="8.2" data-track-index="2"><div id="c10" class="cap-in">Investigate root causes and <span class="g">propose safe repairs</span>.</div></div>
+        <div class="clip cap-clip" data-start="72.80" data-duration="8.0" data-track-index="2"><div id="c11" class="cap-in">With <span class="b">approval-based replay</span> and a complete audit trail.</div></div>
+        <div class="clip cap-clip" data-start="81.17" data-duration="6.8" data-track-index="2"><div id="c12" class="cap-in">A <span class="g">200 OK</span> doesn't mean a successful operation.</div></div>
+        <div class="clip cap-clip" data-start="88.00" data-duration="6.2" data-track-index="2"><div id="c13" class="cap-in">Businesses need <span class="b">trustworthy data</span>.</div></div>
+        <div class="clip cap-clip" data-start="94.50" data-duration="9.5" data-track-index="2"><div id="c14" class="cap-in">Don't just monitor sync. <span class="b">Verify arrival.</span></div></div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Scene 1: Animate EVERYTHING (pill, title words, browser, 4 inner tiles, fanning stack + continuous float)
+      tl.fromTo("#sc1-pill", { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.7)" }, 0.05);
+      tl.fromTo("#sc1-title", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 0.2);
+      tl.fromTo(["#p1a", "#p1b"], { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.28, stagger: 0.16, ease: "back.out(2)" }, 0.45);
+      tl.fromTo("#bg-01", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, 0.2);
+      tl.fromTo("#s1-browser", { y: 50, rotateX: 10, opacity: 0 }, { y: 0, rotateX: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.5);
+      tl.fromTo(["#b-tile-1", "#b-tile-2", "#b-tile-3", "#b-tile-4"], { scale: 0.85, y: 16, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.35, stagger: 0.22, ease: "back.out(1.6)" }, 1.2);
+      tl.fromTo(["#st-4", "#st-3", "#st-2", "#st-1"], { y: 70, rotation: 0, opacity: 0 }, { y: 0, rotation: (i) => [-6, -3, 2, 4][i], opacity: (i) => [0.55, 0.72, 0.86, 1][i], duration: 0.5, stagger: 0.14, ease: "back.out(1.4)" }, 2.4);
+      tl.to("#s1-browser", { y: -10, duration: 4.5, yoyo: true, repeat: 1, ease: "sine.inOut" }, 3.5);
+      tl.to("#st-1", { y: -12, duration: 3.5, yoyo: true, repeat: 2, ease: "sine.inOut" }, 3.5);
+
+      // Scene 2: Animate pill, title, iPhone float, sequential record rows, hand-drawn circle
+      tl.fromTo("#sc2-pill", { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.7)" }, 13.2);
+      tl.fromTo("#sc2-title", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 13.35);
+      tl.fromTo("#p2a", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2)" }, 13.7);
+      tl.fromTo("#bg-02", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, 13.3);
+      tl.fromTo("#s2-phone", { y: 90, rotateY: -8, opacity: 0 }, { y: 0, rotateY: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 13.4);
+      tl.fromTo("#s2-green-box", { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.6)" }, 15.2);
+      tl.fromTo(["#s2-r1", "#s2-r2", "#s2-r3"], { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, stagger: 1.5, ease: "power2.out" }, 18.8);
+      tl.to("#draw-circle", { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, 22.8);
+      tl.to("#s2-phone", { y: -12, duration: 4.5, yoyo: true, repeat: 3, ease: "sine.inOut" }, 14.5);
+
+      // Scene 3: Animate pill, word-by-word pills, verification rows & checkmarks
+      tl.fromTo("#sc3-pill", { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.7)" }, 32.85);
+      tl.fromTo("#sc3-title", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 33.0);
+      tl.fromTo(["#p3a", "#p3b"], { scale: 0.65, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, stagger: 0.25, ease: "back.out(2)" }, 33.3);
+      tl.fromTo("#bg-03", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, 33.0);
+      tl.fromTo("#s3-card", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 33.8);
+      tl.fromTo(["#s3-r1", "#s3-r2", "#s3-r3"], { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, stagger: 1.4, ease: "power2.out" }, 39.5);
+      tl.fromTo(["#s3-b1", "#s3-b2", "#s3-b3"], { scale: 0, rotation: -30 }, { scale: 1, rotation: 0, duration: 0.35, stagger: 1.4, ease: "back.out(2.2)" }, 39.7);
+      tl.to("#s3-card", { y: -8, duration: 3.5, yoyo: true, repeat: 3, ease: "sine.inOut" }, 35.0);
+
+      // Scene 4: Animate pill, title, card, and every diff row sequentially
+      tl.fromTo("#sc4-pill", { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.7)" }, 48.85);
+      tl.fromTo("#sc4-title", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 49.0);
+      tl.fromTo("#p4a", { scale: 0.65, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2)" }, 49.3);
+      tl.fromTo("#bg-04", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, 49.0);
+      tl.fromTo("#s4-card", { y: 60, scale: 0.96, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.45, ease: "power3.out" }, 49.1);
+      tl.fromTo(["#s4-r1", "#s4-r2", "#s4-r3", "#s4-r4", "#s4-r5"], { x: -22, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, stagger: 0.9, ease: "power2.out" }, 50.0);
+      tl.to("#s4-card", { y: -8, duration: 3.8, yoyo: true, repeat: 3, ease: "sine.inOut" }, 50.5);
+
+      // Scene 5: Animate pill, title, iPhone, inner cards, button click, toast slide-up
+      tl.fromTo("#sc5-pill", { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.7)" }, 64.55);
+      tl.fromTo("#sc5-title", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 64.7);
+      tl.fromTo(["#p5a", "#p5b"], { scale: 0.65, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.28, stagger: 0.2, ease: "back.out(2)" }, 65.0);
+      tl.fromTo("#bg-05", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, 64.7);
+      tl.fromTo("#s5-phone", { y: 90, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 64.8);
+      tl.fromTo(["#s5-rc", "#s5-rc-val", "#s5-prop", "#s5-btn"], { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, stagger: 0.8, ease: "power2.out" }, 66.5);
+      tl.to("#s5-btn", { scale: 0.92, duration: 0.12, yoyo: true, repeat: 1 }, 74.5);
+      tl.fromTo("#s5-toast", { y: 100, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.7)" }, 74.8);
+      tl.to("#s5-phone", { y: -12, duration: 4.0, yoyo: true, repeat: 3, ease: "sine.inOut" }, 65.5);
+
+      // Scene 6: Animate pill, title, hub center, dashed lines drawing out, 5 outer tiles popping + floating
+      tl.fromTo("#sc6-pill", { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.7)" }, 81.2);
+      tl.fromTo("#sc6-title", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 81.35);
+      tl.fromTo(["#p6a", "#p6b"], { scale: 0.65, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.28, stagger: 0.2, ease: "back.out(2)" }, 82.0);
+      tl.fromTo("#bg-06", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, 81.3);
+      tl.fromTo("#hub-center", { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.8)" }, 81.5);
+      tl.to(["#hl-1", "#hl-2", "#hl-3", "#hl-4", "#hl-5"], { strokeDashoffset: 0, duration: 0.6, stagger: 0.14, ease: "power2.out" }, 82.2);
+      tl.fromTo(["#hub-t1", "#hub-t2", "#hub-t3", "#hub-t4", "#hub-t5"], { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, stagger: 0.14, ease: "back.out(1.8)" }, 82.5);
+      tl.to(["#hub-t1", "#hub-t2", "#hub-t3", "#hub-t4", "#hub-t5"], { y: -10, duration: 2.5, stagger: 0.2, yoyo: true, repeat: 3, ease: "sine.inOut" }, 83.5);
+
+      // Scene 7: Final Reveal + continuous pulse
+      tl.fromTo("#fin-badge", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 94.55);
+      tl.fromTo("#fin-sub", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 96.2);
+      tl.to("#fin-badge", { scale: 1.03, duration: 2.2, yoyo: true, repeat: 3, ease: "sine.inOut" }, 95.5);
+
+      // Subtitles
+      const caps = [
+        ["#c1", 0.25, 5.2], ["#c2", 5.50, 7.3], ["#c3", 13.15, 5.8], ["#c4", 19.00, 7.5],
+        ["#c5", 26.60, 5.9], ["#c6", 32.80, 7.2], ["#c7", 40.10, 8.4], ["#c8", 48.80, 7.6],
+        ["#c9", 56.50, 7.7], ["#c10", 64.52, 8.2], ["#c11", 72.80, 8.0], ["#c12", 81.17, 6.8],
+        ["#c13", 88.00, 6.2], ["#c14", 94.50, 9.5]
+      ];
+      for (const [sel, s, d] of caps) {
+        tl.fromTo(sel, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, s);
+        tl.to(sel, { opacity: 0, duration: 0.12 }, s + d - 0.13);
+      }
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

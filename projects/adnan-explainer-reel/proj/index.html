@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Adnan — Editorial Explainer</title>
+    <script src="gsap.min.js"></script>
+    <script src="motionkit.js"></script>
+    <script src="creatorfx.js"></script>
+    <script src="words.js"></script>
+    <link rel="stylesheet" href="motionkit.css" />
+    <link rel="stylesheet" href="creatorfx.css" />
+    <style>
+      @font-face { font-family: "Inter Tight"; src: url("fonts/InterTight.ttf") format("truetype"); font-weight: 100 900; }
+      @font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif-Italic.ttf") format("truetype"); font-style: italic; }
+      @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; }
+      @font-face { font-family: "Playfair Display"; src: url("fonts/PlayfairDisplay-Italic.ttf") format("truetype"); font-style: italic; font-weight: 400 900; }
+      @font-face { font-family: "Montserrat"; src: url("fonts/Montserrat.ttf") format("truetype"); font-weight: 100 900; }
+      @font-face { font-family: "Anton"; src: url("fonts/Anton.ttf") format("truetype"); }
+      @font-face { font-family: "Poppins"; src: url("fonts/Poppins-Bold.ttf") format("truetype"); font-weight: 700; }
+      @font-face { font-family: "DM Serif Display"; src: url("fonts/DMSerifDisplay-Italic.ttf") format("truetype"); font-style: italic; }
+
+      :root {
+        --mk-bg: #F5F3EB;
+        --mk-ink: #0D0D0D;
+        --mk-text: #0D0D0D;
+        --mk-muted: #525049;
+        --mk-accent: #10B981;
+        --mk-accent-2: #2563EB;
+        --mk-danger: #DC2626;
+        --mk-display: "Inter Tight", sans-serif;
+        --mk-serif: "Instrument Serif", serif;
+        --mk-mono: "JetBrains Mono", monospace;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--mk-bg); }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #F5F3EB;
+        font-family: var(--mk-display);
+        color: #0D0D0D;
+      }
+
+      /* Subtle editorial paper grid */
+      .paper-grid {
+        position: absolute; inset: 0;
+        background-image:
+          linear-gradient(rgba(13, 13, 13, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(13, 13, 13, 0.045) 1px, transparent 1px);
+        background-size: 72px 72px;
+        pointer-events: none;
+      }
+
+      /* Camera layer for smooth explainer pushes & pulls */
+      .mk-cam {
+        position: absolute; inset: 0;
+        width: 1080px; height: 1920px;
+      }
+
+      /* Persistent editorial header inside safe zone */
+      .ed-header {
+        position: absolute; left: 150px; right: 150px; top: 210px;
+        display: flex; align-items: center; justify-content: space-between;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(13, 13, 13, 0.14);
+      }
+      .ed-brand { display: flex; align-items: center; gap: 12px; }
+      .ed-brand img {
+        width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+        border: 1px solid rgba(13, 13, 13, 0.2);
+      }
+      .ed-name { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; color: #0D0D0D; }
+      .ed-avail {
+        display: flex; align-items: center; gap: 8px;
+        font-family: var(--mk-mono); font-size: 16px; color: #525049;
+      }
+      .ed-dot { width: 10px; height: 10px; border-radius: 50%; background: #10B981; }
+
+      .scene {
+        position: absolute;
+        left: 150px; right: 150px;
+        top: 290px; height: 910px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+      }
+
+      /* Safe-zone kinetic captions in dark ink */
+      .mk-caps {
+        position: absolute;
+        left: 150px; right: 150px;
+        top: 1250px; height: 180px;
+        display: flex; align-items: center; justify-content: center;
+        text-align: center;
+        pointer-events: none;
+      }
+      .mk-caps .mk-cw { color: #0D0D0D; text-shadow: none; }
+      .mk-caps .mk-cw.key { color: #059669; text-shadow: none; }
+      .mk-caps .mk-cw.key.neg { color: #DC2626; }
+
+      /* Editorial highlight sweep */
+      .hl-wrap { position: relative; display: inline-block; padding: 0 8px; isolation: isolate; }
+      .hl-box {
+        position: absolute; left: 0; right: 0; bottom: 4px; height: 42%;
+        background: rgba(16, 185, 129, 0.22);
+        transform-origin: 0 50%; z-index: -1; border-radius: 4px;
+      }
+
+      /* Beat 1: Editorial Intro + Checklist */
+      .ed-kicker {
+        font-family: var(--mk-mono); font-size: 18px; color: #525049;
+        margin-bottom: 18px;
+      }
+      .ed-h1 {
+        font-size: 58px; font-weight: 800; line-height: 1.08;
+        letter-spacing: -0.03em; text-align: center; margin: 0 0 34px 0;
+      }
+      .ed-list {
+        width: 680px; display: flex; flex-direction: column; gap: 14px;
+      }
+      .ed-row {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 18px 24px; border-radius: 14px;
+        background: #FFFFFF; border: 1px solid #E2DFD5;
+        box-shadow: 0 4px 14px rgba(13, 13, 13, 0.04);
+        font-size: 26px; font-weight: 700; opacity: 0;
+      }
+      .ed-row-left { display: flex; align-items: center; gap: 14px; }
+      .ed-row svg { width: 26px; height: 26px; flex-shrink: 0; }
+      .ed-row-num { font-family: var(--mk-mono); font-size: 16px; color: #525049; }
+
+      /* Beat 2: Clean Input Box + 3 Feature Cards */
+      .ed-input-box {
+        width: 700px; padding: 24px 28px; border-radius: 18px;
+        background: #FFFFFF; border: 1.5px solid rgba(13, 13, 13, 0.16);
+        box-shadow: 0 12px 32px rgba(13, 13, 13, 0.06);
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 28px; opacity: 0;
+      }
+      .ed-input-text {
+        font-size: 28px; font-weight: 600; color: #0D0D0D;
+        display: flex; align-items: center; gap: 6px;
+      }
+      .ed-caret { width: 3px; height: 30px; background: #10B981; display: inline-block; }
+      .ed-pill {
+        padding: 10px 20px; border-radius: 999px;
+        background: #0D0D0D; color: #F5F3EB;
+        font-family: var(--mk-mono); font-size: 16px; font-weight: 600;
+      }
+      .ed-cards { width: 700px; display: flex; flex-direction: column; gap: 16px; }
+      .ed-card {
+        padding: 22px 26px; border-radius: 16px;
+        background: #FFFFFF; border: 1px solid #E2DFD5;
+        display: flex; align-items: center; justify-content: space-between;
+        opacity: 0;
+      }
+      .ed-card-title { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+      .ed-card-tag {
+        font-family: var(--mk-mono); font-size: 16px;
+        padding: 6px 14px; border-radius: 999px;
+        background: rgba(16, 185, 129, 0.12); color: #059669;
+      }
+
+      .hero-statement {
+        position: absolute; left: 150px; right: 150px; top: 650px;
+        text-align: center; font-size: 104px; font-weight: 900;
+        letter-spacing: -0.035em; color: #0D0D0D; opacity: 0; pointer-events: none;
+      }
+
+      /* Beat 3: Real Portfolio Frame (exact site look) */
+      .site-frame {
+        width: 700px; border-radius: 18px; overflow: hidden;
+        background: #ECE9DF; border: 1px solid rgba(13, 13, 13, 0.2);
+        box-shadow: 0 24px 60px rgba(13, 13, 13, 0.14);
+        opacity: 0;
+      }
+      .site-top {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 22px; background: #F5F3EB;
+        border-bottom: 1px solid rgba(13, 13, 13, 0.12);
+        font-family: var(--mk-mono); font-size: 16px; color: #525049;
+      }
+      .site-stage { position: relative; width: 700px; height: 500px; }
+      .site-slide {
+        position: absolute; inset: 0; padding: 22px;
+        display: flex; flex-direction: column; justify-content: space-between;
+        opacity: 0;
+      }
+      .site-meta { display: flex; align-items: baseline; justify-content: space-between; }
+      .site-title { font-size: 36px; font-weight: 900; letter-spacing: -0.03em; color: #0D0D0D; }
+      .site-cat { font-family: var(--mk-mono); font-size: 15px; color: #525049; }
+      .site-img {
+        width: 100%; height: 400px; border-radius: 10px; overflow: hidden;
+        border: 1px solid rgba(13, 13, 13, 0.14); background: #FFFFFF;
+      }
+      .site-img img { width: 100%; height: 100%; object-fit: cover; }
+      .site-cta {
+        margin-top: 24px; padding: 14px 28px; border-radius: 999px;
+        border: 1.5px solid rgba(13, 13, 13, 0.3); background: #F5F3EB;
+        font-family: var(--mk-mono); font-size: 18px; font-weight: 600; color: #0D0D0D;
+        opacity: 0;
+      }
+
+      /* Beat 4: Comment TEAM + Collaboration Graph */
+      .team-card {
+        width: 700px; padding: 38px 32px; border-radius: 24px;
+        background: #FFFFFF; border: 1px solid rgba(13, 13, 13, 0.14);
+        box-shadow: 0 20px 50px rgba(13, 13, 13, 0.08);
+        text-align: center; opacity: 0;
+      }
+      .team-sub { font-family: var(--mk-serif); font-style: italic; font-size: 32px; color: #525049; }
+      .team-word { font-size: 96px; font-weight: 900; letter-spacing: -0.035em; color: #0D0D0D; margin: 6px 0 24px 0; }
+      .team-input {
+        width: 540px; margin: 0 auto; padding: 14px 22px; border-radius: 999px;
+        background: #F5F3EB; border: 1px solid rgba(13, 13, 13, 0.18);
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: 26px; font-weight: 700;
+      }
+      .team-send {
+        padding: 10px 22px; border-radius: 999px;
+        background: #0D0D0D; color: #F5F3EB; font-size: 20px; font-weight: 700;
+      }
+      .collab-svg { width: 660px; height: 170px; margin-top: 28px; opacity: 0; }
+
+      /* Beat 5: Closing Contrast + End Card */
+      .end-contrast {
+        width: 700px; padding: 36px 30px; border-radius: 22px;
+        background: #FFFFFF; border: 1px solid rgba(13, 13, 13, 0.14);
+        text-align: center; opacity: 0;
+      }
+      .ex-wrap { position: relative; display: inline-block; font-size: 56px; font-weight: 900; color: #525049; }
+      .ex-strike {
+        position: absolute; left: -10px; right: -10px; top: 52%; height: 7px;
+        background: #DC2626; border-radius: 4px; transform-origin: 0 50%;
+      }
+      .passion-txt {
+        margin-top: 18px; font-size: 60px; font-weight: 900;
+        color: #059669; letter-spacing: -0.025em;
+      }
+
+      .end-lockup {
+        position: absolute; left: 150px; right: 150px; top: 560px;
+        text-align: center; opacity: 0;
+      }
+      .end-kicker { font-family: var(--mk-serif); font-style: italic; font-size: 38px; color: #525049; margin-bottom: 12px; }
+      .end-main { font-size: 98px; font-weight: 900; line-height: 0.96; letter-spacing: -0.035em; color: #0D0D0D; margin-bottom: 28px; }
+      .end-url {
+        display: inline-block; padding: 14px 28px; border-radius: 999px;
+        background: #0D0D0D; color: #F5F3EB;
+        font-family: var(--mk-mono); font-size: 20px;
+      }
+
+      /* macOS-style cursor & soft ripple */
+      .cursor-el {
+        position: absolute; left: 0; top: 0; width: 38px; height: 38px;
+        pointer-events: none; opacity: 0; z-index: 40;
+      }
+      .ripple-el {
+        position: absolute; width: 46px; height: 46px; border-radius: 50%;
+        border: 3px solid #10B981; opacity: 0; pointer-events: none; z-index: 39;
+      }
+      .mk-grain {
+        position: absolute; inset: 0;
+        background-image: url("noise.png");
+        opacity: 0.035; pointer-events: none; z-index: 50;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="65.5">
+      <div class="paper-grid"></div>
+
+      <div class="mk-cam" id="cam">
+        <!-- Persistent Editorial Header (Frame 0 ready) -->
+        <div class="ed-header" id="edHeader">
+          <div class="ed-brand">
+            <img src="assets/hero.jpg" alt="Adnan" />
+            <span class="ed-name">Adnan.</span>
+          </div>
+          <div class="ed-avail">
+            <span class="ed-dot"></span>
+            <span>Available</span>
+          </div>
+        </div>
+
+        <!-- BEAT 1: Editorial Hook + Checklist (0s - 14.2s) -->
+        <div class="scene" id="beat1">
+          <div class="ed-kicker">01 / ALGORITHM BRIEF</div>
+          <h1 class="ed-h1">
+            Route this to every<br/>
+            <span class="hl-wrap">founder mindset<span class="hl-box" id="hl1"></span></span>
+          </h1>
+          <div class="ed-list">
+            <div class="ed-row" id="row1">
+              <div class="ed-row-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5"><path id="tk1" d="M5 13l4 4L19 7"/></svg>
+                <span>Founder Mindset</span>
+              </div>
+              <span class="ed-row-num">01</span>
+            </div>
+            <div class="ed-row" id="row2">
+              <div class="ed-row-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5"><path id="tk2" d="M5 13l4 4L19 7"/></svg>
+                <span>Startup Enthusiasts</span>
+              </div>
+              <span class="ed-row-num">02</span>
+            </div>
+            <div class="ed-row" id="row3">
+              <div class="ed-row-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5"><path id="tk3" d="M5 13l4 4L19 7"/></svg>
+                <span>Developers</span>
+              </div>
+              <span class="ed-row-num">03</span>
+            </div>
+            <div class="ed-row" id="row4">
+              <div class="ed-row-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5"><path id="tk4" d="M5 13l4 4L19 7"/></svg>
+                <span>Innovators</span>
+              </div>
+              <span class="ed-row-num">04</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BEAT 2: Editorial Input + 3 Pillars + FOR YOU (14.2s - 29.2s) -->
+        <div class="scene" id="beat2">
+          <div class="ed-input-box" id="inputBox">
+            <div class="ed-input-text">
+              <span id="inputTyped"></span>
+              <span class="ed-caret" id="edCaret"></span>
+            </div>
+            <span class="ed-pill">Start</span>
+          </div>
+          <div class="ed-cards">
+            <div class="ed-card" id="ec1">
+              <span class="ed-card-title">Technology &amp; Applied AI</span>
+              <span class="ed-card-tag">SYSTEMS</span>
+            </div>
+            <div class="ed-card" id="ec2">
+              <span class="ed-card-title">Skills &amp; Creativity</span>
+              <span class="ed-card-tag">CRAFT</span>
+            </div>
+            <div class="ed-card" id="ec3">
+              <span class="ed-card-title">Hunger to Build</span>
+              <span class="ed-card-tag">EXECUTION</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-statement" id="heroForYou">
+          <span class="hl-wrap">For YOU.<span class="hl-box" id="hl2"></span></span>
+        </div>
+
+        <!-- BEAT 3: Real Portfolio Showcase (29.2s - 42.3s) -->
+        <div class="scene" id="beat3">
+          <div class="site-frame" id="siteFrame">
+            <div class="site-top">
+              <span>02 / SELECTED WORK</span>
+              <span>adnan-portfolio-orcin-nu.vercel.app</span>
+            </div>
+            <div class="site-stage">
+              <div class="site-slide" id="ss1">
+                <div class="site-meta"><span class="site-title">Tara AI</span><span class="site-cat">AI SYSTEMS</span></div>
+                <div class="site-img"><img src="assets/tara-ai.webp" alt="Tara AI" /></div>
+              </div>
+              <div class="site-slide" id="ss2">
+                <div class="site-meta"><span class="site-title">ViralScope</span><span class="site-cat">VIRALITY SIM</span></div>
+                <div class="site-img"><img src="assets/viralscope.webp" alt="ViralScope" /></div>
+              </div>
+              <div class="site-slide" id="ss3">
+                <div class="site-meta"><span class="site-title">Clipper</span><span class="site-cat">VIDEO AI</span></div>
+                <div class="site-img"><img src="assets/clipper.webp" alt="Clipper" /></div>
+              </div>
+              <div class="site-slide" id="ss4">
+                <div class="site-meta"><span class="site-title">Promptify</span><span class="site-cat">ANDROID HUB</span></div>
+                <div class="site-img"><img src="assets/promptify.webp" alt="Promptify" /></div>
+              </div>
+              <div class="site-slide" id="ss5">
+                <div class="site-meta"><span class="site-title">ChotuBot</span><span class="site-cat">EMBEDDED AI</span></div>
+                <div class="site-img"><img src="assets/chotubot.webp" alt="ChotuBot" /></div>
+              </div>
+            </div>
+          </div>
+          <div class="site-cta" id="siteCta">SELECTED WORK ↘</div>
+        </div>
+
+        <!-- BEAT 4: Comment TEAM + Collaboration Graph (42.3s - 55.5s) -->
+        <div class="scene" id="beat4">
+          <div class="team-card" id="teamCard">
+            <div class="team-sub">Join the build.</div>
+            <div class="team-word">Comment "TEAM"</div>
+            <div class="team-input">
+              <span id="teamTyped" style="color:#059669"></span>
+              <span class="team-send" id="teamSend">Post</span>
+            </div>
+          </div>
+          <svg class="collab-svg" id="collabSvg" viewBox="0 0 660 170">
+            <path id="cLine1" d="M 110 85 L 330 85" stroke="#10B981" stroke-width="3.5" fill="none" />
+            <path id="cLine2" d="M 330 85 L 550 85" stroke="#0D0D0D" stroke-width="3.5" fill="none" />
+            <circle cx="110" cy="85" r="44" fill="#FFFFFF" stroke="#10B981" stroke-width="2.5" />
+            <circle cx="330" cy="85" r="44" fill="#FFFFFF" stroke="#0D0D0D" stroke-width="2.5" />
+            <circle cx="550" cy="85" r="44" fill="#0D0D0D" stroke="#0D0D0D" stroke-width="2.5" />
+            <text x="110" y="92" text-anchor="middle" fill="#0D0D0D" font-size="19" font-weight="800">IDEAS</text>
+            <text x="330" y="92" text-anchor="middle" fill="#0D0D0D" font-size="19" font-weight="800">SKILLS</text>
+            <text x="550" y="92" text-anchor="middle" fill="#F5F3EB" font-size="19" font-weight="800">REAL</text>
+          </svg>
+        </div>
+
+        <!-- BEAT 5: Contrast + Final Editorial End Card (55.5s - 65.5s) -->
+        <div class="scene" id="beat5">
+          <div class="end-contrast" id="endContrast">
+            <div class="ex-wrap">
+              <span>Expert</span>
+              <div class="ex-strike" id="exStrike"></div>
+            </div>
+            <div class="passion-txt">Passion to start.</div>
+          </div>
+        </div>
+
+        <div class="end-lockup" id="endLockup">
+          <div class="end-kicker">Stop just talking about ideas.</div>
+          <div class="end-main">Let's build<br/>them.</div>
+          <div class="end-url">Comment "TEAM" • adnan-portfolio-orcin-nu.vercel.app</div>
+        </div>
+      </div>
+
+      <!-- Cursor & Ripple -->
+      <svg class="cursor-el" id="cursor" viewBox="0 0 24 24" fill="#0D0D0D" stroke="#F5F3EB" stroke-width="1.5">
+        <path d="M4 2l16 10-7 2-3 7L4 2z"/>
+      </svg>
+      <div class="ripple-el" id="ripple"></div>
+
+      <!-- Kinetic Captions + Film Grain -->
+      <div class="mk-caps" id="caps"></div>
+      <div class="mk-grain" id="grain"></div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const MK = MotionKit(tl, { fps: 30 });
+
+      MK.grain("#grain", 65.5);
+
+      // Kinetic captions in dark ink, hidden during full-frame hero statements
+      MK.captions({
+        words: window.WORDS,
+        container: "#caps",
+        end: 65.5,
+        hide: [[27.9, 29.2], [50.0, 52.0], [63.5, 65.5]],
+        max: 3
+      });
+
+      // ---- BEAT 1: Editorial Hook & Checklist (0.0s - 14.2s) ----
+      MK.strike("#hl1", 5.2, 0.45);
+      MK.zoom("#cam", 5.4, { to: 1.06, origin: "50% 42%", inDur: 0.7, hold: 1.2, outDur: 0.7 });
+      MK.chipIn("#row1", 5.96); MK.draw("#tk1", 6.08, 0.22, 30);
+      MK.chipIn("#row2", 7.30); MK.draw("#tk2", 7.42, 0.22, 30);
+      MK.chipIn("#row3", 9.14); MK.draw("#tk3", 9.26, 0.22, 30);
+      MK.chipIn("#row4", 10.12); MK.draw("#tk4", 10.24, 0.22, 30);
+      MK.out("#beat1", 14.0, 0.25);
+
+      // ---- BEAT 2: Input Box + Pillars + FOR YOU (14.2s - 29.2s) ----
+      MK.blurRise("#inputBox", 14.35);
+      MK.blink("#edCaret", 14.4, 14, 0.35);
+      MK.type("#inputTyped", "AI + startup idea...", 15.6, 0.045);
+      MK.popIn("#ec1", 18.5);
+      MK.popIn("#ec2", 22.5);
+      MK.popIn("#ec3", 25.8);
+      MK.out("#beat2", 27.8, 0.2);
+
+      MK.slam("#heroForYou", 28.05);
+      MK.strike("#hl2", 28.25, 0.35);
+      MK.zoom("#cam", 28.0, { to: 1.08, origin: "50% 45%", inDur: 0.5, hold: 0.6, outDur: 0.4 });
+      MK.out("#heroForYou", 29.0, 0.2);
+
+      // ---- BEAT 3: Real Portfolio UI Showcase (29.2s - 42.3s) ----
+      MK.tiltIn("#siteFrame", 29.25);
+      MK.popIn("#ss1", 29.5);
+      MK.out("#ss1", 32.3, 0.15); MK.popIn("#ss2", 32.45);
+      MK.out("#ss2", 34.8, 0.15); MK.popIn("#ss3", 34.95);
+      MK.out("#ss3", 36.8, 0.15); MK.popIn("#ss4", 36.95);
+      MK.out("#ss4", 38.8, 0.15); MK.popIn("#ss5", 38.95);
+      MK.popIn("#siteCta", 39.05);
+      MK.click("#cursor", "#ripple", "#siteCta", 39.4, { x: 540, y: 1080 });
+      MK.out("#beat3", 42.1, 0.22);
+
+      // ---- BEAT 4: Comment TEAM + Collaboration Graph (42.3s - 55.5s) ----
+      MK.tiltIn("#teamCard", 42.45);
+      MK.type("#teamTyped", "TEAM", 49.8, 0.08);
+      MK.click("#cursor", "#ripple", "#teamSend", 51.0, { x: 700, y: 760 });
+      MK.blurRise("#collabSvg", 52.3);
+      MK.draw("#cLine1", 52.6, 0.4, 240);
+      MK.draw("#cLine2", 53.8, 0.4, 240);
+      MK.out("#beat4", 55.3, 0.22);
+
+      // ---- BEAT 5: Contrast + Final Editorial End Card (55.5s - 65.5s) ----
+      MK.blurRise("#endContrast", 55.6);
+      MK.strike("#exStrike", 56.4, 0.3);
+      MK.out("#beat5", 61.5, 0.22);
+
+      MK.slam("#endLockup", 61.85);
+      MK.zoom("#cam", 62.0, { to: 1.05, origin: "50% 45%", inDur: 0.8, hold: 2.0, outDur: 0.5 });
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

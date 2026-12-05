@@ -1,0 +1,53 @@
+{
+  "total_duration": 64.065,
+  "segments": [
+    {
+      "id": 1,
+      "start": 0.25,
+      "end": 4.338,
+      "duration": 4.088
+    },
+    {
+      "id": 2,
+      "start": 4.588,
+      "end": 12.592,
+      "duration": 8.004
+    },
+    {
+      "id": 3,
+      "start": 12.892,
+      "end": 21.092,
+      "duration": 8.201
+    },
+    {
+      "id": 4,
+      "start": 21.392,
+      "end": 27.687,
+      "duration": 6.295
+    },
+    {
+      "id": 5,
+      "start": 27.937,
+      "end": 33.584,
+      "duration": 5.647
+    },
+    {
+      "id": 6,
+      "start": 33.884,
+      "end": 44.208,
+      "duration": 10.324
+    },
+    {
+      "id": 7,
+      "start": 44.458,
+      "end": 52.448,
+      "duration": 7.99
+    },
+    {
+      "id": 8,
+      "start": 52.748,
+      "end": 62.565,
+      "duration": 9.817
+    }
+  ]
+}

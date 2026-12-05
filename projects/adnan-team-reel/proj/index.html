@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Adnan — Let's Build Together</title>
+    <script src="gsap.min.js"></script>
+    <script src="motionkit.js"></script>
+    <script src="creatorfx.js"></script>
+    <script src="words.js"></script>
+    <link rel="stylesheet" href="motionkit.css" />
+    <link rel="stylesheet" href="creatorfx.css" />
+    <style>
+      @font-face { font-family: "Inter Tight"; src: url("fonts/InterTight.ttf") format("truetype"); font-weight: 100 900; }
+      @font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif-Italic.ttf") format("truetype"); font-style: italic; }
+      @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; }
+      @font-face { font-family: "Playfair Display"; src: url("fonts/PlayfairDisplay-Italic.ttf") format("truetype"); font-style: italic; font-weight: 400 900; }
+      @font-face { font-family: "Montserrat"; src: url("fonts/Montserrat.ttf") format("truetype"); font-weight: 100 900; }
+      @font-face { font-family: "Anton"; src: url("fonts/Anton.ttf") format("truetype"); }
+      @font-face { font-family: "Poppins"; src: url("fonts/Poppins-Bold.ttf") format("truetype"); font-weight: 700; }
+      @font-face { font-family: "DM Serif Display"; src: url("fonts/DMSerifDisplay-Italic.ttf") format("truetype"); font-style: italic; }
+
+      :root {
+        --mk-bg: #04080f;
+        --mk-ink: #f4f7fb;
+        --mk-text: #f4f7fb;
+        --mk-muted: #8fa0b8;
+        --mk-accent: #1ec8ff;
+        --mk-accent-2: #3ef0b0;
+        --mk-danger: #ff4d5a;
+        --mk-display: "Inter Tight", sans-serif;
+        --mk-serif: "Instrument Serif", serif;
+        --mk-mono: "JetBrains Mono", monospace;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--mk-bg); }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 25%, #0b1628 0%, #04080f 70%);
+        font-family: var(--mk-display);
+        color: var(--mk-ink);
+      }
+
+      .bg-grid {
+        position: absolute; inset: 0;
+        background-image:
+          linear-gradient(rgba(30, 200, 255, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(30, 200, 255, 0.05) 1px, transparent 1px);
+        background-size: 72px 72px;
+        pointer-events: none;
+      }
+
+      .blob-a {
+        position: absolute; width: 620px; height: 620px; border-radius: 50%;
+        left: -140px; top: 140px;
+        background: radial-gradient(circle, rgba(30, 200, 255, 0.22), transparent 68%);
+        filter: blur(40px); pointer-events: none;
+      }
+      .blob-b {
+        position: absolute; width: 560px; height: 560px; border-radius: 50%;
+        right: -120px; bottom: 260px;
+        background: radial-gradient(circle, rgba(62, 240, 176, 0.18), transparent 68%);
+        filter: blur(44px); pointer-events: none;
+      }
+
+      .scene {
+        position: absolute;
+        left: 150px; right: 150px;
+        top: 280px; height: 920px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+      }
+
+      /* Safe-zone captions above bottom Instagram UI */
+      .mk-caps {
+        position: absolute;
+        left: 150px; right: 150px;
+        top: 1240px; height: 180px;
+        display: flex; align-items: center; justify-content: center;
+        text-align: center;
+        pointer-events: none;
+      }
+
+      /* Top persistent identity bar */
+      .top-bar {
+        position: absolute; left: 150px; right: 150px; top: 205px;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 12px 22px;
+        border-radius: 999px;
+        background: rgba(14, 22, 36, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(16px);
+      }
+      .top-id { display: flex; align-items: center; gap: 14px; }
+      .top-id img {
+        width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+        border: 2px solid var(--mk-accent-2);
+      }
+      .top-name { font-weight: 800; font-size: 24px; letter-spacing: -0.02em; }
+      .top-status {
+        display: flex; align-items: center; gap: 9px;
+        font-family: var(--mk-mono); font-size: 16px; color: var(--mk-accent-2);
+      }
+      .dot-live {
+        width: 10px; height: 10px; border-radius: 50%; background: var(--mk-accent-2);
+        box-shadow: 0 0 12px var(--mk-accent-2);
+      }
+
+      /* Beat 1: Algorithm Hook & Target Chips */
+      .algo-pill {
+        display: inline-flex; align-items: center; gap: 12px;
+        padding: 16px 28px; border-radius: 999px;
+        background: rgba(30, 200, 255, 0.12);
+        border: 1.5px solid rgba(30, 200, 255, 0.45);
+        font-size: 26px; font-weight: 700; color: var(--mk-accent);
+        margin-bottom: 28px;
+      }
+      .hero-portrait-card {
+        width: 680px; padding: 28px; border-radius: 28px;
+        background: rgba(14, 22, 36, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        display: flex; align-items: center; gap: 24px;
+        margin-bottom: 34px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      }
+      .hero-portrait-card img {
+        width: 150px; height: 150px; border-radius: 20px; object-fit: cover;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      .hero-portrait-meta h2 {
+        margin: 0 0 8px 0; font-size: 40px; font-weight: 900; letter-spacing: -0.03em;
+      }
+      .hero-portrait-meta p {
+        margin: 0; font-size: 24px; color: var(--mk-muted); line-height: 1.35;
+      }
+      .chips-grid {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: 680px;
+      }
+      .target-chip {
+        display: flex; align-items: center; gap: 14px;
+        padding: 20px 22px; border-radius: 18px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        font-size: 26px; font-weight: 700;
+        opacity: 0;
+      }
+      .target-chip svg { width: 28px; height: 28px; flex-shrink: 0; }
+
+      /* Beat 2: Prompt Bar + Pillar Cards */
+      .prompt-box {
+        width: 720px; padding: 26px 30px; border-radius: 22px;
+        background: rgba(16, 26, 44, 0.88);
+        border: 1.5px solid rgba(30, 200, 255, 0.4);
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 34px;
+        box-shadow: 0 18px 50px rgba(30, 200, 255, 0.14);
+      }
+      .prompt-text {
+        font-family: var(--mk-mono); font-size: 28px; color: var(--mk-ink);
+        display: flex; align-items: center; gap: 6px;
+      }
+      .caret {
+        display: inline-block; width: 3px; height: 32px; background: var(--mk-accent);
+      }
+      .pillar-stack {
+        display: flex; flex-direction: column; gap: 20px; width: 720px;
+      }
+      .pillar-card {
+        padding: 26px 30px; border-radius: 22px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        display: flex; align-items: center; justify-content: space-between;
+        opacity: 0;
+      }
+      .pillar-title { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; }
+      .pillar-tag {
+        font-family: var(--mk-mono); font-size: 18px;
+        padding: 8px 16px; border-radius: 999px;
+        background: rgba(62, 240, 176, 0.14); color: var(--mk-accent-2);
+      }
+
+      /* Giant Hero Word */
+      .hero-word {
+        position: absolute; left: 120px; right: 120px; top: 680px;
+        text-align: center;
+        font-size: 132px; font-weight: 900; letter-spacing: -0.03em;
+        color: var(--mk-ink);
+        text-shadow: 0 0 60px rgba(30, 200, 255, 0.55);
+        opacity: 0; pointer-events: none;
+      }
+
+      /* Beat 3: 3D Tilted Real Portfolio Showcase */
+      .browser-wrap {
+        width: 700px; border-radius: 26px; overflow: hidden;
+        background: #f5f3eb; color: #0d0d0d;
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        box-shadow: 0 36px 90px rgba(0, 0, 0, 0.72), 0 0 40px rgba(30, 200, 255, 0.2);
+        opacity: 0;
+      }
+      .browser-head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 18px 24px; border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+        background: #ece9df;
+      }
+      .browser-dots { display: flex; gap: 8px; }
+      .browser-dots span { width: 12px; height: 12px; border-radius: 50%; background: #0d0d0d; opacity: 0.25; }
+      .browser-url {
+        font-family: var(--mk-mono); font-size: 18px; color: #0d0d0d; font-weight: 600;
+      }
+      .proj-stage {
+        position: relative; width: 700px; height: 520px; background: #f5f3eb;
+      }
+      .proj-slide {
+        position: absolute; inset: 0; padding: 24px;
+        display: flex; flex-direction: column; justify-content: space-between;
+        opacity: 0;
+      }
+      .proj-meta {
+        display: flex; align-items: baseline; justify-content: space-between;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1); padding-bottom: 12px;
+      }
+      .proj-name { font-size: 38px; font-weight: 900; letter-spacing: -0.03em; }
+      .proj-cat { font-family: var(--mk-mono); font-size: 17px; color: #525049; }
+      .proj-img-box {
+        width: 100%; height: 420px; border-radius: 14px; overflow: hidden;
+        border: 1px solid rgba(0, 0, 0, 0.14); background: #fff;
+      }
+      .proj-img-box img { width: 100%; height: 100%; object-fit: cover; }
+
+      .visit-btn {
+        margin-top: 26px; padding: 18px 34px; border-radius: 999px;
+        background: var(--mk-accent); color: #04080f;
+        font-size: 26px; font-weight: 800; letter-spacing: -0.01em;
+        box-shadow: 0 0 36px rgba(30, 200, 255, 0.45);
+        opacity: 0;
+      }
+
+      /* Beat 4: Comment TEAM CTA */
+      .cta-card {
+        width: 720px; padding: 42px 36px; border-radius: 30px;
+        background: rgba(14, 22, 36, 0.88);
+        border: 1.5px solid rgba(30, 200, 255, 0.45);
+        text-align: center;
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+        opacity: 0;
+      }
+      .cta-kicker { font-size: 28px; color: var(--mk-muted); font-family: var(--mk-serif); font-style: italic; margin-bottom: 10px; }
+      .cta-big {
+        font-size: 104px; font-weight: 900; letter-spacing: -0.03em;
+        color: var(--mk-accent);
+        text-shadow: 0 0 42px rgba(30, 200, 255, 0.5);
+        margin: 8px 0 28px 0;
+      }
+      .comment-pill {
+        width: 560px; margin: 0 auto; padding: 18px 26px; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: 28px; font-weight: 700;
+      }
+      .send-pill {
+        padding: 10px 24px; border-radius: 999px;
+        background: var(--mk-accent-2); color: #04080f; font-size: 22px; font-weight: 800;
+      }
+      .nodes-svg { width: 680px; height: 180px; margin-top: 34px; opacity: 0; }
+
+      /* Beat 5: Closing Contrast + Lockup */
+      .contrast-box {
+        width: 720px; padding: 38px 32px; border-radius: 26px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        text-align: center; opacity: 0;
+      }
+      .strike-wrap { position: relative; display: inline-block; font-size: 62px; font-weight: 900; color: var(--mk-muted); }
+      .strike-line {
+        position: absolute; left: -10px; right: -10px; top: 52%; height: 8px;
+        background: var(--mk-danger); border-radius: 4px; transform-origin: 0 50%;
+      }
+      .passion-line {
+        margin-top: 22px; font-size: 68px; font-weight: 900;
+        color: var(--mk-accent-2); letter-spacing: -0.025em;
+        text-shadow: 0 0 36px rgba(62, 240, 176, 0.35);
+      }
+
+      .final-lockup {
+        position: absolute; left: 120px; right: 120px; top: 560px;
+        text-align: center; opacity: 0;
+      }
+      .final-sub { font-size: 40px; font-family: var(--mk-serif); font-style: italic; color: var(--mk-muted); margin-bottom: 14px; }
+      .final-main {
+        font-size: 108px; font-weight: 900; line-height: 0.96; letter-spacing: -0.03em;
+        color: var(--mk-ink); text-shadow: 0 0 50px rgba(30, 200, 255, 0.45);
+        margin-bottom: 34px;
+      }
+      .final-url {
+        display: inline-block; padding: 16px 30px; border-radius: 999px;
+        background: rgba(30, 200, 255, 0.14); border: 1.5px solid var(--mk-accent);
+        font-family: var(--mk-mono); font-size: 24px; color: var(--mk-accent);
+      }
+
+      /* Simulated cursor & ripple */
+      .cursor-el {
+        position: absolute; left: 0; top: 0; width: 42px; height: 42px;
+        pointer-events: none; opacity: 0; z-index: 40;
+      }
+      .ripple-el {
+        position: absolute; width: 48px; height: 48px; border-radius: 50%;
+        border: 3px solid var(--mk-accent); opacity: 0; pointer-events: none; z-index: 39;
+      }
+      .mk-grain {
+        position: absolute; inset: 0;
+        background-image: url("noise.png");
+        opacity: 0.055; pointer-events: none; z-index: 50;
+      }
+      .mk-flash {
+        position: absolute; inset: 0; background: #ffffff;
+        opacity: 0; pointer-events: none; z-index: 45;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="65.5">
+      <div class="bg-grid"></div>
+      <div class="blob-a" id="blobA"></div>
+      <div class="blob-b" id="blobB"></div>
+
+      <!-- Persistent Identity Header (already visible on Frame 0) -->
+      <div class="top-bar" id="topBar">
+        <div class="top-id">
+          <img src="assets/hero.jpg" alt="Adnan" />
+          <span class="top-name">Adnan.</span>
+        </div>
+        <div class="top-status">
+          <span class="dot-live"></span>
+          <span>BUILDING IN PUBLIC</span>
+        </div>
+      </div>
+
+      <!-- BEAT 1: Algorithm Hook + Target Chips (0s - 14.2s) -->
+      <div class="scene" id="beat1">
+        <div class="algo-pill" id="algoPill">@instagram.algorithm — route this reel</div>
+        <div class="hero-portrait-card" id="portraitCard">
+          <img src="assets/hero.jpg" alt="Adnan portrait" />
+          <div class="hero-portrait-meta">
+            <h2>Software Developer</h2>
+            <p>Digital products, AI systems &amp; interactive experiences</p>
+          </div>
+        </div>
+        <div class="chips-grid">
+          <div class="target-chip" id="chip1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#3ef0b0" stroke-width="2.5"><path id="tick1" d="M5 13l4 4L19 7"/></svg>
+            <span>Founder Mindset</span>
+          </div>
+          <div class="target-chip" id="chip2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#3ef0b0" stroke-width="2.5"><path id="tick2" d="M5 13l4 4L19 7"/></svg>
+            <span>Startup Builders</span>
+          </div>
+          <div class="target-chip" id="chip3">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#3ef0b0" stroke-width="2.5"><path id="tick3" d="M5 13l4 4L19 7"/></svg>
+            <span>Developers</span>
+          </div>
+          <div class="target-chip" id="chip4">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#3ef0b0" stroke-width="2.5"><path id="tick4" d="M5 13l4 4L19 7"/></svg>
+            <span>Innovators</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEAT 2: Prompt Bar + 3 Pillars + Hero Word (14.2s - 29.2s) -->
+      <div class="scene" id="beat2">
+        <div class="prompt-box" id="promptBox" style="opacity:0">
+          <div class="prompt-text">
+            <span>&gt;</span>
+            <span id="promptTyped"></span>
+            <span class="caret" id="caret"></span>
+          </div>
+        </div>
+        <div class="pillar-stack">
+          <div class="pillar-card" id="pil1">
+            <span class="pillar-title">Technology &amp; Applied AI</span>
+            <span class="pillar-tag">SYSTEMS</span>
+          </div>
+          <div class="pillar-card" id="pil2">
+            <span class="pillar-title">Skills &amp; Creativity</span>
+            <span class="pillar-tag">CRAFT</span>
+          </div>
+          <div class="pillar-card" id="pil3">
+            <span class="pillar-title">Hunger to Build</span>
+            <span class="pillar-tag">EXECUTION</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-word" id="heroForYou">FOR YOU.</div>
+
+      <!-- BEAT 3: Real Portfolio Showcase (29.2s - 42.3s) -->
+      <div class="scene" id="beat3">
+        <div class="browser-wrap" id="browserWrap">
+          <div class="browser-head">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <div class="browser-url">adnan-portfolio-orcin-nu.vercel.app</div>
+            <div style="width:36px"></div>
+          </div>
+          <div class="proj-stage">
+            <div class="proj-slide" id="proj1">
+              <div class="proj-meta"><span class="proj-name">Tara AI</span><span class="proj-cat">AI SYSTEMS / AUTOMATION</span></div>
+              <div class="proj-img-box"><img src="assets/tara-ai.webp" alt="Tara AI" /></div>
+            </div>
+            <div class="proj-slide" id="proj2">
+              <div class="proj-meta"><span class="proj-name">ViralScope</span><span class="proj-cat">AI / VIRALITY SIMULATION</span></div>
+              <div class="proj-img-box"><img src="assets/viralscope.webp" alt="ViralScope" /></div>
+            </div>
+            <div class="proj-slide" id="proj3">
+              <div class="proj-meta"><span class="proj-name">Clipper</span><span class="proj-cat">AI / VIDEO CLIPPING</span></div>
+              <div class="proj-img-box"><img src="assets/clipper.webp" alt="Clipper" /></div>
+            </div>
+            <div class="proj-slide" id="proj4">
+              <div class="proj-meta"><span class="proj-name">Promptify</span><span class="proj-cat">ANDROID / AI PROMPT HUB</span></div>
+              <div class="proj-img-box"><img src="assets/promptify.webp" alt="Promptify" /></div>
+            </div>
+            <div class="proj-slide" id="proj5">
+              <div class="proj-meta"><span class="proj-name">ChotuBot</span><span class="proj-cat">EMBEDDED AI / VOICE</span></div>
+              <div class="proj-img-box"><img src="assets/chotubot.webp" alt="ChotuBot" /></div>
+            </div>
+          </div>
+        </div>
+        <div class="visit-btn" id="visitBtn">Explore Selected Work ↗</div>
+      </div>
+
+      <!-- BEAT 4: Comment TEAM CTA (42.3s - 55.5s) -->
+      <div class="scene" id="beat4">
+        <div class="cta-card" id="ctaCard">
+          <div class="cta-kicker">Ready to collaborate?</div>
+          <div class="cta-big">TEAM</div>
+          <div class="comment-pill">
+            <span id="commentTyped" style="color:#1ec8ff"></span>
+            <span class="send-pill" id="sendPill">Comment</span>
+          </div>
+        </div>
+        <svg class="nodes-svg" id="nodesSvg" viewBox="0 0 680 180">
+          <path id="netLine1" d="M 110 90 L 340 90" stroke="#1ec8ff" stroke-width="4" fill="none" />
+          <path id="netLine2" d="M 340 90 L 570 90" stroke="#3ef0b0" stroke-width="4" fill="none" />
+          <circle cx="110" cy="90" r="46" fill="#0b1628" stroke="#1ec8ff" stroke-width="3" />
+          <circle cx="340" cy="90" r="46" fill="#0b1628" stroke="#f4f7fb" stroke-width="3" />
+          <circle cx="570" cy="90" r="46" fill="#0b1628" stroke="#3ef0b0" stroke-width="3" />
+          <text x="110" y="97" text-anchor="middle" fill="#f4f7fb" font-size="20" font-weight="800">IDEAS</text>
+          <text x="340" y="97" text-anchor="middle" fill="#f4f7fb" font-size="20" font-weight="800">SKILLS</text>
+          <text x="570" y="97" text-anchor="middle" fill="#3ef0b0" font-size="20" font-weight="800">REAL</text>
+        </svg>
+      </div>
+
+      <!-- BEAT 5: Closing Contrast + Final Lockup (55.5s - 65.5s) -->
+      <div class="scene" id="beat5">
+        <div class="contrast-box" id="contrastBox">
+          <div class="strike-wrap">
+            <span>EXPERT</span>
+            <div class="strike-line" id="strikeLine"></div>
+          </div>
+          <div class="passion-line">PASSION TO START</div>
+        </div>
+      </div>
+
+      <div class="final-lockup" id="finalLockup">
+        <div class="final-sub">Stop just talking about ideas.</div>
+        <div class="final-main">LET'S BUILD<br/>THEM.</div>
+        <div class="final-url">Comment "TEAM" • adnan-portfolio-orcin-nu.vercel.app</div>
+      </div>
+
+      <!-- Cursor & Ripple -->
+      <svg class="cursor-el" id="cursor" viewBox="0 0 24 24" fill="#ffffff" stroke="#04080f" stroke-width="1.5">
+        <path d="M4 2l16 10-7 2-3 7L4 2z"/>
+      </svg>
+      <div class="ripple-el" id="ripple"></div>
+
+      <!-- Kinetic Captions -->
+      <div class="mk-caps" id="caps"></div>
+      <div class="mk-flash" id="flash"></div>
+      <div class="mk-grain" id="grain"></div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const MK = MotionKit(tl, { fps: 30 });
+
+      // Background ambient motion + film grain (never on #root)
+      MK.drift("#blobA", 90, 70, 65.5);
+      MK.drift("#blobB", -80, -60, 65.5);
+      MK.grain("#grain", 65.5);
+
+      // Kinetic captions across the whole reel, hidden during giant hero statements
+      MK.captions({
+        words: window.WORDS,
+        container: "#caps",
+        end: 65.5,
+        hide: [[27.9, 29.2], [50.0, 52.0], [63.5, 65.5]],
+        max: 3
+      });
+
+      // ---- BEAT 1: Hook (0.0s - 14.2s) ----
+      // Frame 0 already shows #topBar, #algoPill, #portraitCard
+      MK.chipIn("#chip1", 5.96); MK.draw("#tick1", 6.08, 0.22, 30);
+      MK.chipIn("#chip2", 7.30); MK.draw("#tick2", 7.42, 0.22, 30);
+      MK.chipIn("#chip3", 9.14); MK.draw("#tick3", 9.26, 0.22, 30);
+      MK.chipIn("#chip4", 10.12); MK.draw("#tick4", 10.24, 0.22, 30);
+      MK.out("#beat1", 14.0, 0.25);
+
+      // ---- BEAT 2: Message + Pillars + FOR YOU (14.2s - 29.2s) ----
+      MK.blurRise("#promptBox", 14.35);
+      MK.blink("#caret", 14.4, 14, 0.35);
+      MK.type("#promptTyped", "startup_idea.init()", 15.6, 0.045);
+      MK.popIn("#pil1", 18.5);
+      MK.popIn("#pil2", 22.5);
+      MK.popIn("#pil3", 25.8);
+      MK.out("#beat2", 27.8, 0.2);
+
+      MK.slam("#heroForYou", 28.05);
+      MK.flash("#flash", 28.45);
+      MK.out("#heroForYou", 29.0, 0.2);
+
+      // ---- BEAT 3: Real Portfolio Showcase (29.2s - 42.3s) ----
+      MK.tiltIn("#browserWrap", 29.25);
+      MK.popIn("#proj1", 29.5);
+      MK.out("#proj1", 32.3, 0.15); MK.popIn("#proj2", 32.45);
+      MK.out("#proj2", 34.8, 0.15); MK.popIn("#proj3", 34.95);
+      MK.out("#proj3", 36.8, 0.15); MK.popIn("#proj4", 36.95);
+      MK.out("#proj4", 38.8, 0.15); MK.popIn("#proj5", 38.95);
+      MK.popIn("#visitBtn", 39.05);
+      MK.click("#cursor", "#ripple", "#visitBtn", 39.4, { x: 540, y: 1120 });
+      MK.out("#beat3", 42.1, 0.22);
+
+      // ---- BEAT 4: Comment TEAM CTA (42.3s - 55.5s) ----
+      MK.tiltIn("#ctaCard", 42.45);
+      MK.type("#commentTyped", "TEAM", 49.8, 0.08);
+      MK.flash("#flash", 50.44);
+      MK.click("#cursor", "#ripple", "#sendPill", 51.0, { x: 700, y: 800 });
+      MK.blurRise("#nodesSvg", 52.3);
+      MK.draw("#netLine1", 52.6, 0.4, 240);
+      MK.draw("#netLine2", 53.8, 0.4, 240);
+      MK.out("#beat4", 55.3, 0.22);
+
+      // ---- BEAT 5: Closing Contrast + Final Lockup (55.5s - 65.5s) ----
+      MK.blurRise("#contrastBox", 55.6);
+      MK.strike("#strikeLine", 56.4, 0.3);
+      MK.out("#beat5", 61.5, 0.22);
+
+      MK.slam("#finalLockup", 61.85);
+      MK.flash("#flash", 63.96);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

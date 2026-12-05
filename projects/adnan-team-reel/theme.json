@@ -1,0 +1,11 @@
+{
+  "name": "Adnan Founder Reel (Dark Neon + Editorial Cards)",
+  "css": {
+    "bg": "#04080f",
+    "ink": "#f4f7fb",
+    "muted": "#8fa0b8",
+    "accent": "#1ec8ff",
+    "accent-2": "#3ef0b0",
+    "danger": "#ff4d5a"
+  }
+}

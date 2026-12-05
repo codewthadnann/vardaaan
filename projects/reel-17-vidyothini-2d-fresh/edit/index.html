@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Vidyothini Scientific Data Analysis 2D</title>
+    <script src="gsap.min.js"></script>
+    <script src="motionkit.js"></script>
+    <script src="creatorfx.js"></script>
+    <link rel="stylesheet" href="motionkit.css" />
+    <link rel="stylesheet" href="creatorfx.css" />
+    <style>
+      @font-face { font-family: "Inter Tight"; src: url("fonts/InterTight.ttf") format("truetype"); font-weight: 100 900; }
+      @font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif-Italic.ttf") format("truetype"); font-style: italic; }
+      @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; }
+      @font-face { font-family: "Anton"; src: url("fonts/Anton.ttf") format("truetype"); }
+      @font-face { font-family: "Montserrat"; src: url("fonts/Montserrat.ttf") format("truetype"); font-weight: 100 900; }
+
+      :root {
+        --wall-bg: #1C120C;
+        --paper-bg: #F2EFEA;
+        --mat-bg: #144636;
+        --teal-bg: #0D222B;
+        --charcoal-bg: #111315;
+        --cream: #F7F4EE;
+        --ink: #161412;
+        --red: #E83A30;
+        --gold: #F5C443;
+        --cyan: #3EC6FF;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { margin: 0; background: var(--wall-bg); overflow: hidden; }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--wall-bg);
+        font-family: "Inter Tight", sans-serif;
+        color: var(--cream);
+      }
+
+      .stage {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* Stage 1: Warm Gallery Wall + Moldings + Overhead Spotlight */
+      #stage-gallery {
+        background: radial-gradient(ellipse 80% 55% at 50% 20%, #3E271A 0%, #1C120C 72%, #110A06 100%);
+      }
+      .wall-molding {
+        position: absolute;
+        inset: 70px 64px;
+        border: 3px solid rgba(255, 224, 185, 0.08);
+        border-radius: 6px;
+        box-shadow: inset 0 0 0 14px rgba(0,0,0,0.22);
+      }
+      .gallery-lamp {
+        position: absolute;
+        top: 110px;
+        left: 50%;
+        width: 240px;
+        height: 14px;
+        margin-left: -120px;
+        background: linear-gradient(90deg, #5C432C, #C99D66, #5C432C);
+        border-radius: 7px;
+        box-shadow: 0 6px 28px rgba(245, 196, 67, 0.55);
+      }
+      .gallery-cone {
+        position: absolute;
+        top: 120px;
+        left: 50%;
+        width: 900px;
+        height: 1250px;
+        margin-left: -450px;
+        background: radial-gradient(ellipse 55% 60% at 50% 10%, rgba(255, 210, 130, 0.28) 0%, rgba(255, 190, 100, 0.08) 48%, transparent 78%);
+        pointer-events: none;
+      }
+
+      /* Framed 2D Picture Card */
+      .frame-card {
+        position: absolute;
+        background: #FAF7F2;
+        border: 14px solid #7C5230;
+        box-shadow:
+          inset 0 0 0 4px #3D2614,
+          0 28px 65px rgba(0, 0, 0, 0.65),
+          0 6px 18px rgba(0, 0, 0, 0.45);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .frame-inner {
+        width: 100%;
+        height: 100%;
+        background: #F4EFE6;
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        color: var(--ink);
+      }
+
+      /* Typography helpers */
+      .serif-lead {
+        font-family: "Instrument Serif", serif;
+        font-style: italic;
+        font-weight: 400;
+        line-height: 1.08;
+      }
+      .sans-impact {
+        font-family: "Inter Tight", sans-serif;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        word-spacing: 0.06em;
+        line-height: 0.96;
+        text-transform: uppercase;
+      }
+      .mono-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-weight: 600;
+        font-size: 28px;
+        letter-spacing: 0.02em;
+      }
+      .pill-highlight {
+        display: inline-block;
+        padding: 10px 24px;
+        border-radius: 10px;
+        font-family: "Inter Tight", sans-serif;
+        font-weight: 800;
+      }
+
+      /* Stage 2: Terracotta Grid Beam */
+      #stage-terracotta {
+        background: #0D0705;
+      }
+      .terra-beam {
+        position: absolute;
+        top: -120px;
+        left: -180px;
+        width: 1400px;
+        height: 2100px;
+        background: radial-gradient(ellipse 65% 50% at 45% 42%, rgba(196, 72, 30, 0.85) 0%, rgba(128, 36, 14, 0.48) 45%, transparent 72%);
+      }
+      .terra-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 220, 195, 0.14) 1.5px, transparent 1.5px),
+          linear-gradient(90deg, rgba(255, 220, 195, 0.14) 1.5px, transparent 1.5px);
+        background-size: 90px 90px;
+        opacity: 0.7;
+      }
+
+      /* Stage 3: Crisp Light Paper Gallery */
+      #stage-paper {
+        background: radial-gradient(circle at 50% 35%, #FAF8F4 0%, #EAE4DA 100%);
+        color: var(--ink);
+      }
+      .paper-tracks {
+        position: absolute;
+        top: 340px;
+        left: 0;
+        width: 3240px;
+        height: 1120px;
+        display: flex;
+        gap: 90px;
+        padding: 40px 120px;
+        align-items: center;
+      }
+      .paper-card {
+        width: 840px;
+        height: 980px;
+        flex-shrink: 0;
+        background: #FFFFFF;
+        border: 14px solid #8A5E3B;
+        box-shadow:
+          inset 0 0 0 3px #4D311B,
+          0 26px 55px rgba(25, 20, 14, 0.24);
+        border-radius: 8px;
+        padding: 42px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+      }
+      .paper-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 22px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: var(--cream);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 24px;
+        font-weight: 700;
+        width: fit-content;
+      }
+
+      /* Stage 4: Emerald Cutting Mat */
+      #stage-mat {
+        background: radial-gradient(circle at 50% 45%, #1A5C47 0%, #0E3529 100%);
+      }
+      .mat-grid {
+        position: absolute;
+        inset: 44px;
+        border: 3px solid rgba(255, 255, 255, 0.38);
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+          linear-gradient(rgba(255, 255, 255, 0.28) 2px, transparent 2px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.28) 2px, transparent 2px);
+        background-size: 30px 30px, 30px 30px, 150px 150px, 150px 150px;
+      }
+
+      /* Stage 5: Deep Teal Volumetric Spotlight */
+      #stage-teal {
+        background: radial-gradient(circle at 50% 50%, #153542 0%, #08151C 100%);
+      }
+      .teal-cone {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 920px;
+        height: 1850px;
+        margin-left: -460px;
+        background: conic-gradient(from 160deg at 50% -8%, rgba(165, 232, 255, 0.28) 0deg, rgba(165, 232, 255, 0.06) 24deg, transparent 44deg, transparent 316deg, rgba(165, 232, 255, 0.06) 336deg, rgba(165, 232, 255, 0.28) 360deg);
+        pointer-events: none;
+      }
+
+      /* Stage 6: Charcoal Kinetic Scatter + Fanned Cards Finale */
+      #stage-charcoal {
+        background: radial-gradient(circle at 50% 45%, #1D2024 0%, #0C0D0F 100%);
+      }
+      .fan-card {
+        position: absolute;
+        width: 240px;
+        height: 240px;
+        border-radius: 36px;
+        background: linear-gradient(145deg, #1E2440 0%, #0D1021 100%);
+        border: 3px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        text-align: center;
+      }
+
+      /* Subtle paper/film noise overlay */
+      .film-grain {
+        position: absolute;
+        inset: 0;
+        background: url("noise.png") repeat;
+        opacity: 0.055;
+        pointer-events: none;
+        mix-blend-mode: overlay;
+        z-index: 90;
+      }
+
+      /* Global safe-zone bottom caption bar (never boxed karaoke; clean kinetic subtitle line) */
+      #sub-bar {
+        position: absolute;
+        left: 90px;
+        right: 130px;
+        bottom: 340px;
+        text-align: center;
+        z-index: 80;
+        pointer-events: none;
+      }
+      .sub-pill {
+        display: inline-block;
+        font-family: "Inter Tight", sans-serif;
+        font-weight: 700;
+        font-size: 32px;
+        line-height: 1.25;
+        color: #FFFFFF;
+        text-shadow: 0 4px 18px rgba(0, 0, 0, 0.78), 0 1px 4px rgba(0, 0, 0, 0.9);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="87.01">
+      <!-- ================= STAGE 1: WARM GALLERY WALL (0.00 - 17.89s) ================= -->
+      <div class="stage" id="stage-gallery">
+        <div class="wall-molding"></div>
+        <div class="gallery-lamp" id="g-lamp"></div>
+        <div class="gallery-cone" id="g-cone"></div>
+
+        <!-- Beat 01: Upgrade Scientific Research Skills -->
+        <div id="b01-wrap" style="position:absolute; inset:0;">
+          <div id="b01-head" style="position:absolute; top:280px; left:90px; right:120px; text-align:center;">
+            <div class="serif-lead" id="b01-lead" style="font-size:62px; color:#F5E6D3;">Want to upgrade your</div>
+            <div class="sans-impact" id="b01-big" style="font-size:88px; color:#FFFFFF; margin-top:8px;">
+              SCIENTIFIC<br/><span style="color:var(--red);">RESEARCH</span> SKILLS?
+            </div>
+          </div>
+
+          <div class="frame-card" id="b01-frame" style="left:110px; top:630px; width:820px; height:680px;">
+            <div class="frame-inner">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="mono-tag" style="color:#6B4E35;">MODERN LAB</span>
+                <span class="pill-highlight" style="background:var(--gold); color:var(--ink); font-size:28px;">2026 EDITION</span>
+              </div>
+              <svg viewBox="0 0 680 360" style="width:100%; height:360px;">
+                <rect x="20" y="20" width="640" height="320" rx="16" fill="#FFFFFF" stroke="#D8CFC2" stroke-width="3"/>
+                <line x1="60" y1="295" x2="620" y2="295" stroke="#8C7B6B" stroke-width="3"/>
+                <line x1="60" y1="50" x2="60" y2="295" stroke="#8C7B6B" stroke-width="3"/>
+                <path id="b01-curve" d="M 60 285 Q 130 280 170 200 T 250 105 T 330 230 T 430 95 T 530 240 L 610 280" fill="none" stroke="#E83A30" stroke-width="6" stroke-linecap="round"/>
+                <path id="b01-curve2" d="M 60 290 Q 150 265 210 215 T 340 155 T 470 200 L 610 270" fill="none" stroke="#1E6B52" stroke-width="4" stroke-dasharray="10 8"/>
+                <circle cx="250" cy="105" r="12" fill="#F5C443" stroke="#161412" stroke-width="3"/>
+                <circle cx="430" cy="95" r="12" fill="#3EC6FF" stroke="#161412" stroke-width="3"/>
+              </svg>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:28px; font-weight:800; color:var(--ink);">Modern Research Tools</span>
+                <span class="mono-tag" style="color:var(--red);">6 SUITES</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Beat 02: Programme Title Plaque -->
+        <div id="b02-wrap" style="position:absolute; inset:0; opacity:0;">
+          <div id="b02-badge" style="position:absolute; top:270px; left:50%; margin-left:-240px; width:480px; text-align:center;">
+            <div class="sans-impact" style="font-size:128px; color:var(--red); text-shadow:0 8px 30px rgba(0,0,0,0.6);">6 DAYS</div>
+            <div class="mono-tag" style="color:var(--gold); margin-top:8px;">INTRODUCING THE PROGRAMME</div>
+          </div>
+
+          <div class="frame-card" id="b02-card" style="left:110px; top:550px; width:860px; height:760px;">
+            <div class="frame-inner" style="justify-content:center; align-items:center; text-align:center; gap:28px;">
+              <div class="serif-lead" style="font-size:50px; color:#5A4535;">Advanced</div>
+              <div class="sans-impact" style="font-size:74px; color:var(--ink); line-height:1.0;">
+                SCIENTIFIC DATA ANALYSIS
+              </div>
+              <div style="width:180px; height:6px; background:var(--red); border-radius:3px;"></div>
+              <div class="sans-impact" style="font-size:56px; color:#2B4C7E; line-height:1.05;">
+                &amp; RESEARCH SOFTWARE APPLICATIONS
+              </div>
+              <div class="pill-highlight" style="background:var(--ink); color:var(--cream); font-size:26px; margin-top:12px;">
+                HANDS-ON TRAINING PROGRAMME
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Beat 03: Organisers (Vidyothini Edutech + Tumkur University) -->
+        <div id="b03-wrap" style="position:absolute; inset:0; opacity:0;">
+          <div id="b03-head" style="position:absolute; top:275px; left:90px; right:120px; text-align:center;">
+            <div class="serif-lead" style="font-size:56px; color:#F5E6D3;">Organised by</div>
+            <div class="sans-impact" style="font-size:66px; color:var(--gold); margin-top:6px;">ACADEMIC &amp; EDTECH</div>
+          </div>
+
+          <div class="frame-card" id="b03-left" style="left:90px; top:480px; width:830px; height:330px;">
+            <div class="frame-inner" style="flex-direction:row; align-items:center; gap:26px;">
+              <div style="width:140px; height:140px; border-radius:24px; background:linear-gradient(135deg,#1C120C,#3E271A); display:flex; align-items:center; justify-content:center; flex-shrink:0; border:4px solid var(--gold);">
+                <span class="sans-impact" style="font-size:64px; color:var(--gold);">VE</span>
+              </div>
+              <div>
+                <div class="mono-tag" style="color:var(--red);">ORGANISED BY</div>
+                <div class="sans-impact" style="font-size:52px; color:var(--ink); margin-top:6px;">VIDYOTHINI EDUTECH</div>
+                <div style="font-size:28px; font-weight:600; color:#5A4A3C; margin-top:8px;">Scientific Research &amp; Training</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="b03-assoc" style="position:absolute; top:840px; left:50%; margin-left:-190px; width:380px; text-align:center;">
+            <span class="pill-highlight" style="background:var(--red); color:#FFF; font-size:28px;">IN ASSOCIATION WITH</span>
+          </div>
+
+          <div class="frame-card" id="b03-right" style="left:90px; top:925px; width:830px; height:380px;">
+            <div class="frame-inner" style="justify-content:center; gap:12px;">
+              <div class="mono-tag" style="color:#1E6B52;">DEPT. OF CHEMISTRY &amp; IQAC</div>
+              <div class="sans-impact" style="font-size:46px; color:var(--ink); line-height:1.05;">
+                UNIVERSITY COLLEGE OF SCIENCE
+              </div>
+              <div class="serif-lead" style="font-size:56px; color:var(--red);">Tumkur University</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= STAGE 2: TERRACOTTA GRID BEAM (17.89 - 22.12s) ================= -->
+      <div class="stage" id="stage-terracotta">
+        <div class="terra-grid"></div>
+        <div class="terra-beam" id="terra-beam"></div>
+        <div style="position:absolute; top:560px; left:100px; right:100px; text-align:center;">
+          <div class="serif-lead" id="b04-lead" style="font-size:84px; color:#FFE6D5;">Six-Day Programme</div>
+          <div class="sans-impact" id="b04-num" style="font-size:220px; color:#FFFFFF; margin-top:20px; text-shadow:0 18px 50px rgba(0,0,0,0.65);">6</div>
+          <div class="sans-impact" id="b04-sub" style="font-size:74px; color:var(--gold); margin-top:10px;">CORE RESEARCH AREAS</div>
+        </div>
+      </div>
+
+      <!-- ================= STAGE 3: CRISP LIGHT PAPER GALLERY (22.12 - 35.57s) ================= -->
+      <div class="stage" id="stage-paper">
+        <div style="position:absolute; top:190px; left:100px; right:100px; display:flex; justify-content:space-between; align-items:center;">
+          <span class="mono-tag" style="color:#7A6A58;">MODULES 01 – 03</span>
+          <span class="pill-highlight" id="paper-pill" style="background:var(--red); color:#FFF; font-size:24px;">CRYSTAL &amp; SPECTROSCOPY</span>
+        </div>
+
+        <div class="paper-tracks" id="paper-track">
+          <!-- Card 1: PXRD FullProf -->
+          <div class="paper-card" id="pcard-1">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="paper-badge">01 · FULLPROF</span>
+              <span class="mono-tag" style="color:var(--red);">PXRD</span>
+            </div>
+            <div>
+              <div class="serif-lead" style="font-size:48px; color:#5A4B3C;">Crystal Structure Refinement</div>
+              <div class="sans-impact" style="font-size:66px; color:var(--ink); margin-top:6px;">PXRD ANALYSIS</div>
+            </div>
+            <svg viewBox="0 0 720 420" style="width:100%; height:420px; background:#F8F6F2; border-radius:14px; border:2px solid #DED6CA;">
+              <line x1="50" y1="360" x2="680" y2="360" stroke="#444" stroke-width="3"/>
+              <path id="pxrd-path" d="M 50 355 L 120 354 L 135 210 L 150 354 L 210 352 L 228 90 L 246 352 L 300 353 L 316 175 L 332 353 L 410 352 L 425 130 L 440 352 L 510 354 L 525 240 L 540 354 L 660 355" fill="none" stroke="#E83A30" stroke-width="6" stroke-linejoin="round"/>
+              <path id="pxrd-fit" d="M 50 355 L 120 354 L 135 215 L 150 354 L 210 352 L 228 96 L 246 352 L 300 353 L 316 180 L 332 353 L 410 352 L 425 136 L 440 352 L 510 354 L 525 244 L 540 354 L 660 355" fill="none" stroke="#1E6B52" stroke-width="3" stroke-dasharray="8 6"/>
+              <text x="200" y="72" font-family="JetBrains Mono" font-size="22" font-weight="700" fill="#161412">(101) Bragg Peak</text>
+            </svg>
+            <div style="font-size:28px; font-weight:700; color:#4A4238;">Rietveld Refinement &amp; Phase Identification</div>
+          </div>
+
+          <!-- Card 2: FTIR, UV-Vis, XPS OriginPro -->
+          <div class="paper-card" id="pcard-2">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="paper-badge">02 · ORIGINPRO</span>
+              <span class="mono-tag" style="color:#1E6B52;">SPECTROSCOPY</span>
+            </div>
+            <div>
+              <div class="serif-lead" style="font-size:48px; color:#5A4B3C;">FTIR · UV-Visible · XPS</div>
+              <div class="sans-impact" style="font-size:66px; color:var(--ink); margin-top:6px;">DATA ANALYSIS</div>
+            </div>
+            <svg viewBox="0 0 720 420" style="width:100%; height:420px; background:#F8F6F2; border-radius:14px; border:2px solid #DED6CA;">
+              <line x1="50" y1="360" x2="680" y2="360" stroke="#444" stroke-width="3"/>
+              <path id="spec-1" d="M 60 110 C 120 110, 150 260, 200 260 C 250 260, 270 120, 320 120 C 370 120, 400 280, 450 280 C 500 280, 530 120, 580 120 L 670 115" fill="none" stroke="#2563EB" stroke-width="6"/>
+              <path id="spec-2" d="M 60 325 C 140 320, 200 175, 260 175 C 320 175, 360 230, 420 230 C 480 230, 520 315, 670 325" fill="none" stroke="#E83A30" stroke-width="5"/>
+              <rect x="420" y="38" width="250" height="96" rx="12" fill="#FFFFFF" stroke="#D8CFC2" stroke-width="2"/>
+              <text x="442" y="78" font-family="JetBrains Mono" font-size="28" font-weight="700" fill="#2563EB">FTIR Band</text>
+              <text x="442" y="116" font-family="JetBrains Mono" font-size="28" font-weight="700" fill="#E83A30">XPS Peak</text>
+            </svg>
+            <div style="font-size:28px; font-weight:700; color:#4A4238;">Baseline Correction, Deconvolution &amp; Plotting</div>
+          </div>
+
+          <!-- Card 3: Thermal Analysis TGA, DTA, DSC, DTG -->
+          <div class="paper-card" id="pcard-3">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="paper-badge">03 · THERMAL</span>
+              <span class="mono-tag" style="color:var(--red);">TGA · DTA · DSC · DTG</span>
+            </div>
+            <div>
+              <div class="serif-lead" style="font-size:48px; color:#5A4B3C;">Thermal Techniques</div>
+              <div class="sans-impact" style="font-size:66px; color:var(--ink); margin-top:6px;">TGA / DSC / DTG</div>
+            </div>
+            <svg viewBox="0 0 720 420" style="width:100%; height:420px; background:#F8F6F2; border-radius:14px; border:2px solid #DED6CA;">
+              <line x1="50" y1="360" x2="680" y2="360" stroke="#444" stroke-width="3"/>
+              <path id="tga-curve" d="M 60 90 L 210 95 Q 270 100 310 210 T 440 310 L 660 320" fill="none" stroke="#161412" stroke-width="6"/>
+              <path id="dsc-curve" d="M 60 250 L 240 245 Q 300 130 350 245 T 490 325 L 660 250" fill="none" stroke="#E83A30" stroke-width="5"/>
+              <text x="80" y="74" font-family="JetBrains Mono" font-size="21" font-weight="700" fill="#161412">Mass Loss (TGA)</text>
+              <text x="410" y="346" font-family="JetBrains Mono" font-size="21" font-weight="700" fill="#E83A30">Heat Flow (DSC)</text>
+            </svg>
+            <div style="font-size:28px; font-weight:700; color:#4A4238;">Phase Transitions, Stability &amp; Decomposition</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= STAGE 4: EMERALD CUTTING MAT (35.57 - 47.10s) ================= -->
+      <div class="stage" id="stage-mat">
+        <div class="mat-grid"></div>
+
+        <div id="mat-header" style="position:absolute; top:190px; left:100px; right:100px; display:flex; justify-content:space-between; align-items:center;">
+          <span class="mono-tag" style="color:#A6F0D1;">MODULES 04 – 06</span>
+          <span class="pill-highlight" id="mat-pill" style="background:#FFF; color:var(--ink); font-size:24px;">TOPSPIN · VINA · PUBFIG</span>
+        </div>
+
+        <!-- Card 4: NMR TopSpin -->
+        <div class="frame-card" id="mcard-4" style="left:110px; top:380px; width:860px; height:980px; opacity:0;">
+          <div class="frame-inner">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="paper-badge" style="background:#144636;">04 · TOPSPIN</span>
+              <span class="mono-tag" style="color:var(--red);">1H / 13C NMR</span>
+            </div>
+            <div>
+              <div class="serif-lead" style="font-size:50px; color:#4F4339;">Processing &amp; Interpretation</div>
+              <div class="sans-impact" style="font-size:74px; color:var(--ink);">NMR SPECTRA</div>
+            </div>
+            <svg viewBox="0 0 740 420" style="width:100%; height:420px; background:#FFFFFF; border-radius:14px; border:2px solid #D3CEC6;">
+              <line x1="40" y1="350" x2="700" y2="350" stroke="#333" stroke-width="3"/>
+              <path id="nmr-path" d="M 40 345 L 150 345 L 158 180 L 166 345 L 174 110 L 182 345 L 190 180 L 198 345 L 330 345 L 338 220 L 346 345 L 354 220 L 362 345 L 510 345 L 518 70 L 526 345 L 534 140 L 542 345 L 690 345" fill="none" stroke="#144636" stroke-width="5" stroke-linejoin="round"/>
+              <text x="135" y="88" font-family="JetBrains Mono" font-size="22" font-weight="700" fill="#E83A30">Triplet 7.2 ppm</text>
+              <text x="490" y="54" font-family="JetBrains Mono" font-size="22" font-weight="700" fill="#144636">Multiplet</text>
+            </svg>
+            <div style="font-size:28px; font-weight:700; color:#4A4238;">Phase, Baseline &amp; Coupling Constants</div>
+          </div>
+        </div>
+
+        <!-- Card 5: Molecular Docking AutoDock Vina -->
+        <div class="frame-card" id="mcard-5" style="left:110px; top:380px; width:860px; height:980px; opacity:0;">
+          <div class="frame-inner">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="paper-badge" style="background:#144636;">05 · AUTODOCK VINA</span>
+              <span class="mono-tag" style="color:var(--red);">IN-SILICO</span>
+            </div>
+            <div>
+              <div class="serif-lead" style="font-size:50px; color:#4F4339;">Protein-Ligand Analysis</div>
+              <div class="sans-impact" style="font-size:66px; color:var(--ink);">MOLECULAR DOCKING</div>
+            </div>
+            <svg viewBox="0 0 740 420" style="width:100%; height:420px; background:#0F2329; border-radius:14px;">
+              <!-- Protein pocket -->
+              <path d="M 100 120 Q 220 40 370 90 T 620 140 Q 650 280 520 350 T 180 330 Q 80 250 100 120 Z" fill="rgba(62,198,255,0.14)" stroke="#3EC6FF" stroke-width="4"/>
+              <!-- Ligand group -->
+              <g id="dock-ligand">
+                <polygon points="330,170 390,140 450,175 450,245 390,280 330,245" fill="rgba(245,196,67,0.28)" stroke="#F5C443" stroke-width="5"/>
+                <circle cx="330" cy="170" r="11" fill="#E83A30"/>
+                <circle cx="450" cy="175" r="11" fill="#3EC6FF"/>
+                <circle cx="390" cy="280" r="11" fill="#F5C443"/>
+              </g>
+              <line x1="250" y1="150" x2="325" y2="170" stroke="#F5C443" stroke-width="3" stroke-dasharray="8 6"/>
+              <line x1="455" y1="175" x2="530" y2="160" stroke="#3EC6FF" stroke-width="3" stroke-dasharray="8 6"/>
+              <rect x="195" y="348" width="350" height="44" rx="10" fill="#09161A" stroke="rgba(245,196,67,0.45)" stroke-width="2"/>
+              <text x="215" y="378" font-family="JetBrains Mono" font-size="22" font-weight="700" fill="#F5C443">Affinity: -8.6 kcal/mol</text>
+            </svg>
+            <div style="font-size:28px; font-weight:700; color:#4A4238;">Grid Box, Docking Score &amp; H-Bond Interactions</div>
+          </div>
+        </div>
+
+        <!-- Card 6: Publication-Quality Figure Design -->
+        <div class="frame-card" id="mcard-6" style="left:110px; top:380px; width:860px; height:980px; opacity:0;">
+          <div class="frame-inner">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="paper-badge" style="background:#144636;">06 · FIGURE DESIGN</span>
+              <span class="mono-tag" style="color:var(--red);">300+ DPI</span>
+            </div>
+            <div>
+              <div class="serif-lead" style="font-size:50px; color:#4F4339;">Presenting Research Effectively</div>
+              <div class="sans-impact" style="font-size:64px; color:var(--ink);">PUBLICATION FIGURES</div>
+            </div>
+            <svg viewBox="0 0 740 420" style="width:100%; height:420px; background:#FFFFFF; border-radius:14px; border:2px solid #D3CEC6;">
+              <rect x="30" y="30" width="320" height="170" rx="8" fill="#F4F6F9" stroke="#CBD5E1" stroke-width="2"/>
+              <text x="48" y="65" font-family="Inter Tight" font-size="26" font-weight="900" fill="#161412">A</text>
+              <path d="M 60 175 L 120 120 L 180 140 L 250 75 L 320 95" fill="none" stroke="#2563EB" stroke-width="5"/>
+              <rect x="380" y="30" width="330" height="170" rx="8" fill="#F4F6F9" stroke="#CBD5E1" stroke-width="2"/>
+              <text x="398" y="65" font-family="Inter Tight" font-size="26" font-weight="900" fill="#161412">B</text>
+              <rect x="440" y="95" width="42" height="80" fill="#E83A30" rx="4"/>
+              <rect x="505" y="65" width="42" height="110" fill="#144636" rx="4"/>
+              <rect x="570" y="80" width="42" height="95" fill="#F5C443" rx="4"/>
+              <rect x="30" y="220" width="680" height="170" rx="8" fill="#F4F6F9" stroke="#CBD5E1" stroke-width="2"/>
+              <text x="48" y="255" font-family="Inter Tight" font-size="26" font-weight="900" fill="#161412">C · High-Impact Journal Layout</text>
+              <line x1="60" y1="305" x2="660" y2="305" stroke="#94A3B8" stroke-width="4" stroke-dasharray="10 6"/>
+              <text x="60" y="352" font-family="JetBrains Mono" font-size="22" font-weight="700" fill="#144636">✓ Colorblind-safe · ✓ Vector Sharp · ✓ 300 DPI</text>
+            </svg>
+            <div style="font-size:28px; font-weight:700; color:#4A4238;">Multi-Panel Layouts, Typography &amp; Color Palettes</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= STAGE 5: DEEP TEAL VOLUMETRIC SPOTLIGHT (47.10 - 63.97s) ================= -->
+      <div class="stage" id="stage-teal">
+        <div class="teal-cone"></div>
+
+        <!-- Beat 11: 75% Hands-On / 25% Theory -->
+        <div id="b11-wrap" style="position:absolute; inset:0;">
+          <div style="position:absolute; top:250px; left:100px; right:100px; text-align:center;">
+            <div class="serif-lead" style="font-size:64px; color:#A8DCEB;">Practical Exposure</div>
+            <div class="sans-impact" style="font-size:88px; color:#FFFFFF; margin-top:8px;">TRAINING RATIO</div>
+          </div>
+
+          <div class="frame-card" id="b11-card" style="left:110px; top:520px; width:860px; height:760px;">
+            <div class="frame-inner" style="justify-content:center; gap:38px;">
+              <div style="text-align:center;">
+                <div class="sans-impact" id="b11-pct" style="font-size:170px; color:var(--red);">75%</div>
+                <div class="sans-impact" style="font-size:58px; color:var(--ink);">HANDS-ON TRAINING</div>
+              </div>
+              <div style="width:100%; height:44px; background:#E2DDD5; border-radius:22px; overflow:hidden; display:flex;">
+                <div id="b11-bar" style="width:75%; height:100%; background:linear-gradient(90deg, #E83A30, #F5C443); border-radius:22px;"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="pill-highlight" style="background:#144636; color:#FFF; font-size:28px;">75% PRACTICAL</span>
+                <span class="pill-highlight" style="background:#E2DDD5; color:var(--ink); font-size:28px;">25% THEORY</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Beat 12: Online Google Meet + Dates + Time -->
+        <div id="b12-wrap" style="position:absolute; inset:0; opacity:0;">
+          <div style="position:absolute; top:240px; left:100px; right:100px; text-align:center;">
+            <div class="serif-lead" style="font-size:62px; color:#A8DCEB;">Live Online Sessions</div>
+            <div class="sans-impact" style="font-size:84px; color:#FFFFFF; margin-top:8px;">GOOGLE MEET</div>
+          </div>
+
+          <div class="frame-card" id="b12-card" style="left:110px; top:510px; width:860px; height:790px;">
+            <div class="frame-inner" style="justify-content:center; gap:34px; text-align:center;">
+              <div style="display:inline-flex; margin:0 auto; padding:14px 32px; border-radius:999px; background:#0D222B; color:#3EC6FF; font-family:'JetBrains Mono'; font-size:28px; font-weight:700;">
+                ● LIVE INTERACTIVE ONLINE
+              </div>
+              <div>
+                <div class="mono-tag" style="color:#6B5B4D;">PROGRAMME DATES</div>
+                <div class="sans-impact" style="font-size:74px; color:var(--ink); margin-top:8px;">7–12 DEC 2026</div>
+              </div>
+              <div style="width:65%; height:3px; background:#DDD5C9; margin:0 auto;"></div>
+              <div>
+                <div class="mono-tag" style="color:#6B5B4D;">DAILY TIMINGS</div>
+                <div class="sans-impact" style="font-size:66px; color:var(--red); margin-top:8px;">6 PM – 8 PM IST</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= STAGE 6: CHARCOAL KINETIC + FANNED CARDS FINALE (63.97 - 87.01s) ================= -->
+      <div class="stage" id="stage-charcoal">
+        <!-- Beat 13: Fee & Deadline -->
+        <div id="b13-wrap" style="position:absolute; inset:0;">
+          <div style="position:absolute; top:300px; left:100px; right:100px; text-align:center;">
+            <div class="serif-lead" style="font-size:68px; color:#D4D7DD;">Registration Fee</div>
+            <div class="sans-impact" id="b13-price" style="font-size:150px; color:var(--gold); margin-top:16px;">₹750</div>
+            <div class="sans-impact" style="font-size:64px; color:#FFFFFF; margin-top:8px;">OR $15 USD</div>
+            <div id="b13-deadline" style="margin-top:90px;">
+              <span class="pill-highlight" style="background:var(--red); color:#FFF; font-size:40px; padding:20px 44px; border-radius:16px;">
+                LAST DATE: 5TH DEC 2026
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Beat 14: Kinetic Word Scatter (Who Can Join) -->
+        <div id="b14-wrap" style="position:absolute; inset:0; opacity:0;">
+          <div style="position:absolute; top:260px; left:100px; right:100px; text-align:center;">
+            <div class="serif-lead" style="font-size:64px; color:#A6B0C0;">Designed For</div>
+          </div>
+          <div class="sans-impact" id="kw-1" style="position:absolute; top:430px; left:120px; font-size:68px; color:#FFFFFF;">UG &amp; PG STUDENTS</div>
+          <div class="sans-impact" id="kw-2" style="position:absolute; top:570px; right:120px; font-size:66px; color:var(--gold);">RESEARCH SCHOLARS</div>
+          <div class="sans-impact" id="kw-3" style="position:absolute; top:730px; left:140px; font-size:66px; color:var(--cyan);">POSTDOCS</div>
+          <div class="sans-impact" id="kw-4" style="position:absolute; top:880px; right:130px; font-size:66px; color:#FFFFFF;">FACULTY MEMBERS</div>
+          <div class="sans-impact" id="kw-5" style="position:absolute; top:1040px; left:110px; right:110px; text-align:center; font-size:66px; color:var(--red);">ACADEMIA &amp; R&amp;D SCIENTISTS</div>
+        </div>
+
+        <!-- Beat 15: Symmetrical Fanned Badge Cards + CTA Search Pill -->
+        <div id="b15-wrap" style="position:absolute; inset:0; opacity:0;">
+          <!-- Top Fan of 4 Software Cards -->
+          <div class="fan-card" id="fan-1" style="left:90px; top:220px;">
+            <div class="sans-impact" style="font-size:42px; color:#3EC6FF;">FP</div>
+            <div class="mono-tag" style="font-size:20px; color:#FFF; margin-top:8px;">FullProf</div>
+          </div>
+          <div class="fan-card" id="fan-2" style="left:360px; top:190px;">
+            <div class="sans-impact" style="font-size:42px; color:#F5C443;">OP</div>
+            <div class="mono-tag" style="font-size:20px; color:#FFF; margin-top:8px;">OriginPro</div>
+          </div>
+          <div class="fan-card" id="fan-3" style="right:110px; top:220px;">
+            <div class="sans-impact" style="font-size:42px; color:#E83A30;">TA</div>
+            <div class="mono-tag" style="font-size:20px; color:#FFF; margin-top:8px;">TGA / DSC</div>
+          </div>
+
+          <!-- Center Bold Headline + Search/CTA Pill (iconic reference finale) -->
+          <div style="position:absolute; top:680px; left:80px; right:80px; text-align:center;">
+            <div class="serif-lead" style="font-size:56px; color:#CBD5E1;">Take the next step</div>
+            <div class="sans-impact" id="b15-brand" style="font-size:94px; color:#FFFFFF; margin-top:10px; text-shadow:0 10px 40px rgba(62,198,255,0.28);">
+              VIDYOTHINI<br/>EDUTECH
+            </div>
+            <div id="b15-pill" style="margin:46px auto 0; width:740px; height:104px; border-radius:999px; background:rgba(255,255,255,0.95); color:var(--ink); display:flex; align-items:center; justify-content:space-between; padding:0 36px; box-shadow:0 24px 60px rgba(0,0,0,0.65);">
+              <span style="font-size:34px; font-weight:800;">Register Now · Last Date 5 Dec</span>
+              <span style="width:58px; height:58px; border-radius:50%; background:var(--red); color:#FFF; display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:900;">→</span>
+            </div>
+          </div>
+
+          <!-- Bottom Fan of 3 Software Cards -->
+          <div class="fan-card" id="fan-4" style="left:90px; top:1190px;">
+            <div class="sans-impact" style="font-size:42px; color:#A6F0D1;">TS</div>
+            <div class="mono-tag" style="font-size:20px; color:#FFF; margin-top:8px;">TopSpin</div>
+          </div>
+          <div class="fan-card" id="fan-5" style="left:420px; top:1220px;">
+            <div class="sans-impact" style="font-size:42px; color:#3EC6FF;">AD</div>
+            <div class="mono-tag" style="font-size:20px; color:#FFF; margin-top:8px;">AutoDock</div>
+          </div>
+          <div class="fan-card" id="fan-6" style="right:90px; top:1190px;">
+            <div class="sans-impact" style="font-size:42px; color:#F5C443;">PF</div>
+            <div class="mono-tag" style="font-size:20px; color:#FFF; margin-top:8px;">PubFig</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtle film grain & bottom safe-zone subtitle -->
+      <div class="film-grain"></div>
+      <div id="sub-bar"><span class="sub-pill" id="sub-text"></span></div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const MK = MotionKit(tl, { fps: 30 });
+      const CF = CreatorFX(tl, { root: "#root", fps: 30 });
+
+      // Subtitles synced to exact voiceover beats
+      const SUBS = [
+        [0.20, 4.68, "Upgrade your scientific research skills & master modern tools"],
+        [4.98, 9.65, "Advanced Scientific Data Analysis & Research Software Applications"],
+        [9.80, 17.49, "Vidyothini Edutech × Dept. of Chemistry & IQAC, Tumkur University"],
+        [17.89, 21.82, "Six-day programme covering 6 core areas of scientific research"],
+        [22.12, 25.23, "PXRD Crystal Structure Refinement using FullProf"],
+        [25.45, 29.77, "FTIR, UV-Visible & XPS Data Analysis using OriginPro"],
+        [29.98, 35.35, "Thermal Analysis: TGA, DTA, DSC and DTG"],
+        [35.57, 38.79, "NMR Processing & Interpretation using TopSpin"],
+        [39.01, 42.85, "Molecular Docking & Protein-Ligand Analysis via AutoDock Vina"],
+        [43.07, 46.70, "Publication-Quality Figure Design for your research"],
+        [47.10, 54.82, "75% hands-on training and 25% theory"],
+        [55.12, 63.67, "Online via Google Meet · 7–12 Dec 2026 · 6 PM – 8 PM IST"],
+        [63.97, 71.63, "Fee: ₹750 or $15 USD · Last date to register: 5th Dec 2026"],
+        [71.93, 81.58, "For UG/PG students, scholars, postdocs, faculty & R&D scientists"],
+        [81.98, 86.80, "Take the next step — Register now with Vidyothini Edutech!"]
+      ];
+      SUBS.forEach(([s, e, txt]) => {
+        tl.call(() => { document.getElementById("sub-text").textContent = txt; }, null, s);
+        tl.fromTo("#sub-bar", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }, s);
+        tl.to("#sub-bar", { opacity: 0, duration: 0.18 }, e - 0.18);
+      });
+
+      // Switch subtitle color to dark ink on the light paper gallery stage (22.10 - 35.55s)
+      tl.set("#sub-text", { color: "#161412", textShadow: "0 2px 10px rgba(255,255,255,0.85)" }, 22.10);
+      tl.set("#sub-text", { color: "#FFFFFF", textShadow: "0 4px 18px rgba(0,0,0,0.78), 0 1px 4px rgba(0,0,0,0.9)" }, 35.55);
+
+      // Helper for SVG stroke draw-on
+      function drawStroke(sel, t, dur) {
+        const el = document.querySelector(sel);
+        if (!el) return;
+        const len = el.getTotalLength ? el.getTotalLength() : 1200;
+        gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
+        tl.to(el, { strokeDashoffset: 0, duration: dur, ease: "power2.out" }, t);
+      }
+
+      // ================= STAGE 1: GALLERY WALL (0.00 - 17.89s) =================
+      tl.set("#stage-gallery", { opacity: 1 }, 0);
+      tl.fromTo("#g-cone", { opacity: 0.3 }, { opacity: 1, duration: 1.2, ease: "power2.out" }, 0);
+      tl.fromTo("#b01-lead", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.20);
+      tl.fromTo("#b01-big", { opacity: 0, scale: 0.92, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: "back.out(1.4)" }, 0.45);
+      tl.fromTo("#b01-frame", { opacity: 0, y: 80, rotation: -3 }, { opacity: 1, y: 0, rotation: 0, duration: 0.7, ease: "power3.out" }, 0.85);
+      drawStroke("#b01-curve", 1.35, 1.5);
+      drawStroke("#b01-curve2", 1.9, 1.4);
+
+      // Beat 02 transition
+      tl.to("#b01-wrap", { opacity: 0, y: -40, duration: 0.35, ease: "power2.in" }, 4.68);
+      tl.set("#b02-wrap", { opacity: 1 }, 4.95);
+      tl.fromTo("#b02-badge", { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.5)" }, 4.98);
+      tl.fromTo("#b02-card", { opacity: 0, y: 70, rotation: 2.5 }, { opacity: 1, y: 0, rotation: 0, duration: 0.65, ease: "power3.out" }, 5.25);
+      tl.to("#b02-card", { scale: 1.02, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 6.1);
+
+      // Beat 03 transition
+      tl.to("#b02-wrap", { opacity: 0, scale: 0.95, duration: 0.3, ease: "power2.in" }, 9.55);
+      tl.set("#b03-wrap", { opacity: 1 }, 9.80);
+      tl.fromTo("#b03-head", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45 }, 9.80);
+      tl.fromTo("#b03-left", { opacity: 0, x: -90, rotation: -2 }, { opacity: 1, x: 0, rotation: 0, duration: 0.6, ease: "power3.out" }, 10.15);
+      tl.fromTo("#b03-assoc", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.7)" }, 11.45);
+      tl.fromTo("#b03-right", { opacity: 0, x: 90, rotation: 2 }, { opacity: 1, x: 0, rotation: 0, duration: 0.6, ease: "power3.out" }, 11.75);
+      tl.to("#b03-right", { y: -8, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: 1 }, 12.6);
+
+      // ================= STAGE 2: TERRACOTTA GRID BEAM (17.89 - 22.12s) =================
+      tl.to("#stage-gallery", { opacity: 0, duration: 0.28 }, 17.65);
+      tl.set("#stage-terracotta", { opacity: 1 }, 17.85);
+      tl.fromTo("#terra-beam", { opacity: 0, rotation: -12 }, { opacity: 1, rotation: -6, duration: 0.8, ease: "power2.out" }, 17.89);
+      tl.fromTo("#b04-lead", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4 }, 17.95);
+      tl.fromTo("#b04-num", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.6)" }, 18.25);
+      tl.fromTo("#b04-sub", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 18.65);
+
+      // ================= STAGE 3: CRISP LIGHT PAPER GALLERY (22.12 - 35.57s) =================
+      tl.to("#stage-terracotta", { opacity: 0, duration: 0.25 }, 21.88);
+      tl.set("#stage-paper", { opacity: 1 }, 22.10);
+      tl.fromTo("#paper-track", { x: 160, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 22.12);
+      drawStroke("#pxrd-path", 22.65, 1.5);
+      drawStroke("#pxrd-fit", 23.25, 1.3);
+
+      // Pan horizontally to Card 2 (OriginPro) at 25.45s
+      tl.to("#paper-track", { x: -930, duration: 0.65, ease: "power3.inOut" }, 25.45);
+      drawStroke("#spec-1", 26.0, 1.6);
+      drawStroke("#spec-2", 26.5, 1.5);
+
+      // Pan horizontally to Card 3 (Thermal) at 29.98s
+      tl.to("#paper-track", { x: -1860, duration: 0.65, ease: "power3.inOut" }, 29.98);
+      drawStroke("#tga-curve", 30.55, 1.6);
+      drawStroke("#dsc-curve", 31.15, 1.6);
+
+      // ================= STAGE 4: EMERALD CUTTING MAT (35.57 - 47.10s) =================
+      tl.to("#stage-paper", { opacity: 0, duration: 0.25 }, 35.35);
+      tl.set("#stage-mat", { opacity: 1 }, 35.55);
+      tl.fromTo("#mat-header", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.4 }, 35.57);
+
+      // Card 4: NMR TopSpin
+      tl.fromTo("#mcard-4", { opacity: 0, scale: 0.88, rotation: -3 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.55, ease: "back.out(1.4)" }, 35.65);
+      drawStroke("#nmr-path", 36.1, 1.6);
+
+      // Card 5: AutoDock Vina
+      tl.to("#mcard-4", { opacity: 0, x: -140, duration: 0.3 }, 38.75);
+      tl.fromTo("#mcard-5", { opacity: 0, x: 140, rotation: 2.5 }, { opacity: 1, x: 0, rotation: 0, duration: 0.55, ease: "power3.out" }, 39.01);
+      tl.fromTo("#dock-ligand", { x: -60, y: -40, rotation: -18 }, { x: 0, y: 0, rotation: 0, duration: 1.1, ease: "power2.out" }, 39.5);
+
+      // Card 6: Publication Figures
+      tl.to("#mcard-5", { opacity: 0, x: -140, duration: 0.3 }, 42.80);
+      tl.fromTo("#mcard-6", { opacity: 0, x: 140, rotation: -2 }, { opacity: 1, x: 0, rotation: 0, duration: 0.55, ease: "power3.out" }, 43.07);
+
+      // ================= STAGE 5: DEEP TEAL VOLUMETRIC SPOTLIGHT (47.10 - 63.97s) =================
+      tl.to("#stage-mat", { opacity: 0, duration: 0.28 }, 46.85);
+      tl.set("#stage-teal", { opacity: 1 }, 47.08);
+      tl.fromTo("#b11-card", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 47.15);
+      tl.fromTo("#b11-bar", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 1.0, ease: "power3.out" }, 47.7);
+      tl.to("#b11-card", { scale: 1.02, duration: 2.5, ease: "sine.inOut", yoyo: true, repeat: 1 }, 49.0);
+
+      // Beat 12: Google Meet & Dates
+      tl.to("#b11-wrap", { opacity: 0, y: -40, duration: 0.3 }, 54.85);
+      tl.set("#b12-wrap", { opacity: 1 }, 55.10);
+      tl.fromTo("#b12-card", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.4)" }, 55.15);
+      tl.to("#b12-card", { scale: 1.02, duration: 2.8, ease: "sine.inOut", yoyo: true, repeat: 1 }, 56.5);
+
+      // ================= STAGE 6: CHARCOAL KINETIC + FANNED FINALE (63.97 - 87.01s) =================
+      tl.to("#stage-teal", { opacity: 0, duration: 0.28 }, 63.70);
+      tl.set("#stage-charcoal", { opacity: 1 }, 63.95);
+      tl.fromTo("#b13-price", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 64.2);
+      tl.fromTo("#b13-deadline", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 67.8);
+      tl.to("#b13-deadline", { scale: 1.05, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 68.8);
+
+      // Beat 14: Kinetic Word Scatter
+      tl.to("#b13-wrap", { opacity: 0, duration: 0.25 }, 71.68);
+      tl.set("#b14-wrap", { opacity: 1 }, 71.93);
+      tl.fromTo("#kw-1", { opacity: 0, x: -70 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 72.5);
+      tl.fromTo("#kw-2", { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 74.2);
+      tl.fromTo("#kw-3", { opacity: 0, x: -70 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 75.8);
+      tl.fromTo("#kw-4", { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 77.2);
+      tl.fromTo("#kw-5", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.5)" }, 78.8);
+
+      // Beat 15: Symmetrical Fanned Badge Cards + Frosted Search/CTA Pill
+      tl.to("#b14-wrap", { opacity: 0, duration: 0.25 }, 81.70);
+      tl.set("#b15-wrap", { opacity: 1 }, 81.95);
+      tl.fromTo("#fan-1", { opacity: 0, y: -120, rotation: -22 }, { opacity: 1, y: 0, rotation: -12, duration: 0.55, ease: "back.out(1.5)" }, 82.10);
+      tl.fromTo("#fan-2", { opacity: 0, y: -120, rotation: 0 }, { opacity: 1, y: 0, rotation: 0, duration: 0.55, ease: "back.out(1.5)" }, 82.22);
+      tl.fromTo("#fan-3", { opacity: 0, y: -120, rotation: 22 }, { opacity: 1, y: 0, rotation: 12, duration: 0.55, ease: "back.out(1.5)" }, 82.34);
+      tl.fromTo("#fan-4", { opacity: 0, y: 120, rotation: 18 }, { opacity: 1, y: 0, rotation: 10, duration: 0.55, ease: "back.out(1.5)" }, 82.20);
+      tl.fromTo("#fan-5", { opacity: 0, y: 120, rotation: 0 }, { opacity: 1, y: 0, rotation: 0, duration: 0.55, ease: "back.out(1.5)" }, 82.32);
+      tl.fromTo("#fan-6", { opacity: 0, y: 120, rotation: -18 }, { opacity: 1, y: 0, rotation: -10, duration: 0.55, ease: "back.out(1.5)" }, 82.44);
+      tl.fromTo("#b15-brand", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, 82.05);
+      tl.fromTo("#b15-pill", { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, 83.20);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

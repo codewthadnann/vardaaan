@@ -1,0 +1,20 @@
+{
+  "name": "Tactile Editorial 2D Science",
+  "mood": "editorial",
+  "bg": "#1C120C",
+  "bgPaper": "#F2EFEA",
+  "bgMat": "#144636",
+  "bgTeal": "#0D222B",
+  "bgCharcoal": "#111315",
+  "text": "#F7F4EE",
+  "textDark": "#161412",
+  "accent": "#E83A30",
+  "gold": "#F5C443",
+  "cyan": "#3EC6FF",
+  "negative": "#E83A30",
+  "fonts": {
+    "serif": "Instrument Serif",
+    "sans": "Inter Tight",
+    "mono": "JetBrains Mono"
+  }
+}

@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Vidyothini 2D Animated Explainer</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link rel="stylesheet" href="motionkit.css" />
+    <link rel="stylesheet" href="creatorfx.css" />
+    <script src="motionkit.js"></script>
+    <script src="creatorfx.js"></script>
+    <script src="assets/words.js"></script>
+    <style>
+      @font-face { font-family: "Inter Tight"; src: url("fonts/InterTight.ttf") format("truetype"); font-weight: 100 900; }
+      @font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif-Italic.ttf") format("truetype"); font-style: italic; }
+      @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; }
+      :root {
+        --mk-bg: #e3dccb;
+        --mk-text: #1b1e23;
+        --mk-navy: #0f2744;
+        --mk-accent: #c24124;
+        --mk-teal: #0e7490;
+        --mk-cap-color: #c24124;
+        --mk-accent-glow: rgba(194, 65, 36, 0.18);
+        --mk-neg: #c24124;
+        --mk-display: "Inter Tight", sans-serif;
+        --mk-serif: "Instrument Serif", serif;
+        --mk-mono: "JetBrains Mono", monospace;
+        --mk-cap-lead: 46px;
+        --mk-cap-key: 72px;
+      }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--mk-bg); }
+      #root {
+        position: relative; width: 1080px; height: 1920px; overflow: hidden;
+        background: radial-gradient(circle at 50% 40%, #ebe5d7 0%, #d6cebc 80%);
+        font-family: var(--mk-display); color: var(--mk-text);
+      }
+
+      .stage-clip { position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 8; pointer-events: none; }
+      .stage-in { width: 100%; height: 100%; position: relative; }
+
+      .mg-head { position: absolute; top: 155px; left: 80px; right: 80px; text-align: center; }
+      .mg-serif { font-family: var(--mk-serif); font-style: italic; font-size: 50px; color: #36332c; line-height: 1.1; }
+      .mg-hero { font-family: var(--mk-display); font-weight: 900; font-size: 74px; text-transform: uppercase; letter-spacing: -0.02em; line-height: 1.0; color: var(--mk-navy); margin-top: 8px; }
+      .mg-accent { color: var(--mk-accent); }
+
+      /* Presentation Board / Window beside 2D Character */
+      .mg-win {
+        position: absolute; left: 84px; right: 84px; top: 410px;
+        background: #ffffff; border: 1px solid rgba(15, 39, 68, 0.12);
+        border-radius: 28px; overflow: hidden;
+        box-shadow: 0 24px 60px rgba(15, 39, 68, 0.13);
+      }
+      .win-bar {
+        height: 48px; background: #f6f8fc; border-bottom: 1px solid #e2e8f0;
+        display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+      }
+      .win-dots { display: flex; gap: 9px; }
+      .dot-r { width: 12px; height: 12px; border-radius: 50%; background: #ef4444; }
+      .dot-y { width: 12px; height: 12px; border-radius: 50%; background: #f59e0b; }
+      .dot-g { width: 12px; height: 12px; border-radius: 50%; background: #10b981; }
+      .win-lbl { font-family: var(--mk-mono); font-size: 18px; font-weight: 700; color: #64748b; }
+
+      /* Official Software Logo Badge */
+      .logo-stage { position: absolute; left: 80px; right: 80px; top: 1120px; display: flex; justify-content: center; }
+      .sw-logo-card {
+        display: inline-flex; align-items: center; gap: 20px;
+        background: #ffffff; border: 1px solid rgba(15, 39, 68, 0.12);
+        border-radius: 22px; padding: 18px 36px;
+        box-shadow: 0 22px 55px rgba(15, 39, 68, 0.14);
+      }
+      .sw-logo-img { height: 58px; width: auto; object-fit: contain; display: block; }
+      .sw-logo-name { font-family: var(--mk-display); font-size: 34px; font-weight: 900; color: var(--mk-navy); }
+
+      .paper-panel {
+        position: absolute; left: 84px; right: 84px;
+        background: #ffffff; border: 1px solid rgba(15, 39, 68, 0.12);
+        border-radius: 26px; padding: 28px 34px;
+        box-shadow: 0 24px 60px rgba(15, 39, 68, 0.12);
+        text-align: center; color: var(--mk-navy);
+      }
+      .topic-chip {
+        background: #f4f7fb; border: 1px solid #dce4f0; border-radius: 14px;
+        padding: 14px 20px; font-size: 24px; font-weight: 800; color: var(--mk-navy);
+      }
+
+      /* 2D Animated Character Container */
+      .char-box {
+        position: absolute; z-index: 14; pointer-events: none;
+      }
+
+      /* Theme-matched Kinetic Captions */
+      #caps { left: 96px; width: 888px; top: 1385px; height: 220px; z-index: 35; }
+      #caps .mk-cw { color: #1b1e23; text-shadow: 0 2px 10px rgba(255, 255, 255, 0.55); }
+      #caps .mk-cw.key { color: #c24124; text-shadow: 0 4px 18px rgba(194, 65, 36, 0.2); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-duration="96.54" data-width="1080" data-height="1920" data-fps="30">
+
+      <!-- Reusable 2D Animated Scientist / Presenter Character Template (rendered in scenes) -->
+      <!-- 1. HOOK (0.00 - 5.67s) -->
+      <div id="sc1" class="clip stage-clip" data-start="0" data-duration="5.67" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s1-h" class="mg-head">
+            <div class="mg-serif">Upgrade your</div>
+            <div class="mg-hero">Scientific <span class="mg-accent">Research</span></div>
+          </div>
+          <div id="s1-win" class="mg-win" style="left:290px; right:80px; top:430px; height:520px;">
+            <div class="win-bar"><div class="win-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div><span class="win-lbl">Research Lab</span></div>
+            <div style="padding:28px;">
+              <svg viewBox="0 0 600 320" width="100%" height="320">
+                <g transform="translate(130,150)">
+                  <polygon points="0,-78 68,-39 68,39 0,78 -68,39 -68,-39" fill="rgba(14,116,144,0.1)" stroke="#0f2744" stroke-width="5"/>
+                  <circle cx="0" cy="-78" r="10" fill="#c24124"/><circle cx="68" cy="39" r="10" fill="#0e7490"/>
+                </g>
+                <path id="s1-wave" d="M 240 250 L 300 248 L 330 120 L 360 246 L 415 244 L 450 65 L 485 246 L 540 155 L 580 248"
+                  fill="none" stroke="#c24124" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <!-- 2D Scientist Person Pointing to Board -->
+          <div id="c1-person" class="char-box" style="left:60px; top:520px; width:280px; height:520px;" data-char="mentor" data-pose="point-right"></div>
+        </div>
+      </div>
+
+      <!-- 2. INTRO & ORGANISERS (5.67 - 20.26s) -->
+      <div id="sc2" class="clip stage-clip" data-start="5.67" data-duration="14.59" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s2-h" class="mg-head">
+            <div class="mg-hero" style="font-size:54px;">Advanced Scientific Data Analysis<br/><span class="mg-accent">&amp; Research Software</span></div>
+          </div>
+          <div id="s2-logo" style="position:absolute; left:340px; right:80px; top:430px; text-align:center;">
+            <img src="assets/logos/vidyothini_transparent.png" alt="Vidyothini Edutech" style="width:390px; height:auto;"/>
+          </div>
+          <div id="s2-org" class="paper-panel" style="top:910px;">
+            <div style="font-size:28px; font-weight:800; line-height:1.38;">
+              Vidyothini Edutech in association with<br/>
+              <span style="color:var(--mk-accent);">Dept. of Chemistry &amp; IQAC, UCS, Tumkur University</span>
+            </div>
+          </div>
+          <div id="c2-person" class="char-box" style="left:56px; top:440px; width:270px; height:480px;" data-char="mentor" data-pose="wave"></div>
+        </div>
+      </div>
+
+      <!-- 3. SIX-DAY OVERVIEW (20.26 - 24.77s) -->
+      <div id="sc3" class="clip stage-clip" data-start="20.26" data-duration="4.51" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s3-h" class="mg-head">
+            <div class="mg-serif">Six-Day Programme</div>
+            <div class="mg-hero"><span class="mg-accent">6 Core</span> Areas</div>
+          </div>
+          <div id="s3-grid" class="paper-panel" style="left:310px; right:76px; top:430px; display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:28px;">
+            <div id="g1" class="topic-chip">PXRD</div>
+            <div id="g2" class="topic-chip">FTIR · XPS</div>
+            <div id="g3" class="topic-chip">Thermal</div>
+            <div id="g4" class="topic-chip">¹H &amp; ¹³C NMR</div>
+            <div id="g5" class="topic-chip">Docking</div>
+            <div id="g6" class="topic-chip">Figures</div>
+          </div>
+          <div id="c3-person" class="char-box" style="left:50px; top:460px; width:260px; height:480px;" data-char="mentor" data-pose="point-right"></div>
+        </div>
+      </div>
+
+      <!-- 4. PXRD / FullProf (24.77 - 28.44s) -->
+      <div id="sc4" class="clip stage-clip" data-start="24.77" data-duration="3.67" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s4-h" class="mg-head">
+            <div class="mg-serif">Crystal Structure Refinement</div>
+            <div class="mg-hero"><span class="mg-accent">PXRD</span> Analysis</div>
+          </div>
+          <div id="s4-win" class="mg-win" style="left:285px; right:80px; height:520px;">
+            <div class="win-bar"><div class="win-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div><span class="win-lbl">Rietveld · 2θ</span></div>
+            <div style="padding:26px;">
+              <svg viewBox="0 0 640 380" width="100%" height="380">
+                <path id="pxrd-c1" d="M 20 320 L 90 318 L 120 100 L 150 318 L 210 318 L 240 45 L 270 318 L 340 318 L 370 140 L 400 318 L 470 318 L 500 85 L 530 318 L 620 318"
+                  fill="none" stroke="#0f2744" stroke-width="6" stroke-linejoin="round"/>
+                <path id="pxrd-c2" d="M 20 320 L 90 318 L 120 110 L 150 318 L 210 318 L 240 55 L 270 318 L 340 318 L 370 148 L 400 318 L 470 318 L 500 94 L 530 318 L 620 318"
+                  fill="none" stroke="#c24124" stroke-width="3.5" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <div id="c4-person" class="char-box" style="left:46px; top:510px; width:250px; height:480px;" data-char="scientist" data-pose="point-right"></div>
+          <div id="s4-logo" class="logo-stage">
+            <div class="sw-logo-card"><img class="sw-logo-img" src="assets/logos/fullprof.svg" alt="FullProf" /><span class="sw-logo-name">FullProf</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. FTIR, UV-Vis & XPS / OriginPro (28.44 - 33.60s) -->
+      <div id="sc5" class="clip stage-clip" data-start="28.44" data-duration="5.16" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s5-h" class="mg-head">
+            <div class="mg-serif">Spectroscopy Data Analysis</div>
+            <div class="mg-hero"><span class="mg-accent">FTIR · UV-Vis · XPS</span></div>
+          </div>
+          <div id="s5-win" class="mg-win" style="left:80px; right:285px; height:520px;">
+            <div class="win-bar"><div class="win-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div><span class="win-lbl">Spectroscopy</span></div>
+            <div style="padding:26px;">
+              <svg viewBox="0 0 640 380" width="100%" height="380">
+                <path id="spec-c1" d="M 20 80 L 120 80 Q 155 210 190 80 L 290 80 Q 325 245 360 80 L 470 80 Q 505 170 540 80 L 620 80" fill="none" stroke="#0f2744" stroke-width="6"/>
+                <path id="spec-c2" d="M 20 340 L 160 335 Q 240 155 320 332 L 400 332 Q 470 205 540 336 L 620 340" fill="rgba(194,65,36,0.12)" stroke="#c24124" stroke-width="6"/>
+              </svg>
+            </div>
+          </div>
+          <div id="c5-person" class="char-box" style="right:46px; top:510px; width:250px; height:480px;" data-char="scholar" data-pose="point-left"></div>
+          <div id="s5-logo" class="logo-stage">
+            <div class="sw-logo-card"><img class="sw-logo-img" src="assets/logos/originlab.png" alt="OriginPro" style="height:52px;" /><span class="sw-logo-name">OriginPro</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. THERMAL ANALYSIS (33.60 - 40.11s) -->
+      <div id="sc6" class="clip stage-clip" data-start="33.60" data-duration="6.51" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s6-h" class="mg-head">
+            <div class="mg-serif">Thermal Analysis</div>
+            <div class="mg-hero"><span class="mg-accent">TGA · DTA · DSC · DTG</span></div>
+          </div>
+          <div id="s6-win" class="mg-win" style="left:285px; right:80px; height:540px;">
+            <div class="win-bar"><div class="win-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div><span class="win-lbl">Thermal Curves</span></div>
+            <div style="padding:26px;">
+              <svg viewBox="0 0 640 380" width="100%" height="380">
+                <path id="th-c1" d="M 30 75 L 180 80 C 230 85 245 190 300 198 L 410 202 C 460 206 480 320 535 324 L 610 326" fill="none" stroke="#0f2744" stroke-width="6.5" stroke-linecap="round"/>
+                <path id="th-c2" d="M 30 305 L 210 302 Q 265 135 320 302 L 430 302 Q 485 95 540 302 L 610 305" fill="none" stroke="#0e7490" stroke-width="5.5"/>
+              </svg>
+            </div>
+          </div>
+          <div id="c6-person" class="char-box" style="left:46px; top:510px; width:250px; height:480px;" data-char="mentor" data-pose="point-right"></div>
+        </div>
+      </div>
+
+      <!-- 7. NMR / TopSpin (40.11 - 43.77s) -->
+      <div id="sc7" class="clip stage-clip" data-start="40.11" data-duration="3.66" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s7-h" class="mg-head">
+            <div class="mg-serif">Processing &amp; Interpretation</div>
+            <div class="mg-hero"><span class="mg-accent">NMR</span> Spectroscopy</div>
+          </div>
+          <div id="s7-win" class="mg-win" style="left:80px; right:285px; height:520px;">
+            <div class="win-bar"><div class="win-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div><span class="win-lbl">¹H &amp; ¹³C NMR</span></div>
+            <div style="padding:26px;">
+              <svg viewBox="0 0 640 380" width="100%" height="380">
+                <path id="nmr-c1" d="M 20 320 L 100 320 L 112 180 L 124 320 L 136 140 L 148 320 L 160 185 L 172 320 L 270 320 L 282 80 L 294 320 L 400 320 L 412 200 L 424 320 L 438 120 L 452 320 L 540 320 L 552 225 L 564 320 L 620 320"
+                  fill="none" stroke="#0e7490" stroke-width="5.5" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <div id="c7-person" class="char-box" style="right:46px; top:510px; width:250px; height:480px;" data-char="scientist" data-pose="point-left"></div>
+          <div id="s7-logo" class="logo-stage">
+            <div class="sw-logo-card"><img class="sw-logo-img" src="assets/logos/bruker.svg" alt="Bruker TopSpin" style="height:52px;" /><span class="sw-logo-name">TopSpin</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. MOLECULAR DOCKING / AutoDock Vina (43.77 - 48.42s) -->
+      <div id="sc8" class="clip stage-clip" data-start="43.77" data-duration="4.65" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s8-h" class="mg-head">
+            <div class="mg-serif">Protein–Ligand Analysis</div>
+            <div class="mg-hero"><span class="mg-accent">Molecular</span> Docking</div>
+          </div>
+          <div id="s8-win" class="mg-win" style="left:285px; right:80px; height:520px;">
+            <div class="win-bar"><div class="win-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div><span class="win-lbl">Binding Pocket</span></div>
+            <div style="padding:26px;">
+              <svg viewBox="0 0 640 380" width="100%" height="380">
+                <path d="M 40 110 C 140 35, 175 310, 280 285 C 375 260, 410 60, 520 90 C 580 105, 600 205, 620 185"
+                  fill="none" stroke="#0e7490" stroke-width="16" stroke-linecap="round" opacity="0.28"/>
+                <path d="M 40 110 C 140 35, 175 310, 280 285 C 375 260, 410 60, 520 90 C 580 105, 600 205, 620 185"
+                  fill="none" stroke="#0f2744" stroke-width="5.5" stroke-linecap="round"/>
+                <g transform="translate(335,190)"><g id="dock-lig"><polygon points="0,-46 40,-23 40,23 0,46 -40,23 -40,-23" fill="rgba(194,65,36,0.18)" stroke="#c24124" stroke-width="5.5"/><circle cx="0" cy="-46" r="10" fill="#c24124"/><circle cx="40" cy="23" r="10" fill="#0e7490"/></g></g>
+              </svg>
+            </div>
+          </div>
+          <div id="c8-person" class="char-box" style="left:46px; top:510px; width:250px; height:480px;" data-char="scholar" data-pose="point-right"></div>
+          <div id="s8-logo" class="logo-stage">
+            <div class="sw-logo-card"><img class="sw-logo-img" src="assets/logos/autodock_vina.png" alt="AutoDock Vina" /><span class="sw-logo-name">AutoDock Vina</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. PUBLICATION-QUALITY FIGURE DESIGN (48.42 - 52.91s) -->
+      <div id="sc9" class="clip stage-clip" data-start="48.42" data-duration="4.49" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s9-h" class="mg-head">
+            <div class="mg-serif">Present Research Effectively</div>
+            <div class="mg-hero"><span class="mg-accent">Publication</span> Figures</div>
+          </div>
+          <div id="s9-win" class="mg-win" style="left:285px; right:80px; padding:26px; display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div id="f1" style="background:#f6f8fc; border:1px solid #dce4f0; border-radius:14px; padding:18px; height:190px;"><div style="font-weight:900; color:#0f2744;">PXRD</div><svg viewBox="0 0 200 100" width="100%" height="100"><path d="M10 85 L50 84 L75 18 L100 84 L150 84 L170 30 L190 84" fill="none" stroke="#0f2744" stroke-width="5"/></svg></div>
+            <div id="f2" style="background:#f6f8fc; border:1px solid #dce4f0; border-radius:14px; padding:18px; height:190px;"><div style="font-weight:900; color:#c24124;">Spectra</div><svg viewBox="0 0 200 100" width="100%" height="100"><path d="M10 80 Q65 15 110 80 Q155 30 190 80" fill="rgba(194,65,36,0.16)" stroke="#c24124" stroke-width="5"/></svg></div>
+            <div id="f3" style="background:#f6f8fc; border:1px solid #dce4f0; border-radius:14px; padding:18px; height:190px;"><div style="font-weight:900; color:#0e7490;">Thermal</div><svg viewBox="0 0 200 100" width="100%" height="100"><path d="M10 20 L65 24 C100 26 110 74 150 78 L190 80" fill="none" stroke="#0e7490" stroke-width="5"/></svg></div>
+            <div id="f4" style="background:#f6f8fc; border:1px solid #dce4f0; border-radius:14px; padding:18px; height:190px;"><div style="font-weight:900; color:#0f2744;">Docking</div><svg viewBox="0 0 200 100" width="100%" height="100"><circle cx="100" cy="50" r="30" fill="rgba(15,39,68,0.08)" stroke="#0f2744" stroke-width="5"/><circle cx="100" cy="50" r="12" fill="#c24124"/></svg></div>
+          </div>
+          <div id="c9-person" class="char-box" style="left:46px; top:510px; width:250px; height:480px;" data-char="mentor" data-pose="point-right"></div>
+        </div>
+      </div>
+
+      <!-- 10. 75% HANDS-ON / 25% THEORY (52.91 - 61.92s) -->
+      <div id="sc10" class="clip stage-clip" data-start="52.91" data-duration="9.01" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s10-h" class="mg-head">
+            <div class="mg-hero"><span class="mg-accent">75%</span> Hands-On</div>
+            <div class="mg-serif" style="margin-top:8px;">25% Theory · Practical Exposure</div>
+          </div>
+          <div id="s10-card" class="paper-panel" style="left:290px; right:80px; top:450px; padding:38px 28px; display:flex; flex-direction:column; align-items:center; gap:20px;">
+            <svg viewBox="0 0 220 220" width="210" height="210">
+              <circle cx="110" cy="110" r="84" fill="none" stroke="#dce4f0" stroke-width="28"/>
+              <circle id="s10-ring" cx="110" cy="110" r="84" fill="none" stroke="#c24124" stroke-width="28" transform="rotate(-90 110 110)" stroke-linecap="round"/>
+              <text id="s10-pct" x="110" y="124" text-anchor="middle" font-size="48" font-weight="900" fill="#0f2744">75%</text>
+            </svg>
+            <div>
+              <div style="font-size:32px; font-weight:900; color:#c24124;">75% HANDS-ON</div>
+              <div style="font-size:26px; font-weight:800; color:#0f2744; margin-top:4px;">25% THEORY</div>
+            </div>
+          </div>
+          <div id="c10-person" class="char-box" style="left:46px; top:510px; width:250px; height:480px;" data-char="student" data-pose="laptop"></div>
+        </div>
+      </div>
+
+      <!-- 11. ONLINE VIA GOOGLE MEET + DATES & TIME (61.92 - 71.28s) -->
+      <div id="sc11" class="clip stage-clip" data-start="61.92" data-duration="9.36" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s11-h" class="mg-head">
+            <div class="mg-hero"><span class="mg-accent">7–12 DEC</span> 2026</div>
+            <div class="mg-serif" style="margin-top:8px;">6 PM – 8 PM IST</div>
+          </div>
+          <div id="s11-clock" style="position:absolute; left:320px; right:80px; top:540px; display:flex; justify-content:center;">
+            <svg viewBox="0 0 260 260" width="260" height="260">
+              <circle cx="130" cy="130" r="112" fill="#ffffff" stroke="#0f2744" stroke-width="7"/>
+              <line id="clock-hand" x1="130" y1="130" x2="130" y2="215" stroke="#0f2744" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="130" cy="130" r="10" fill="#c24124"/>
+            </svg>
+          </div>
+          <div id="c11-person" class="char-box" style="left:50px; top:510px; width:260px; height:480px;" data-char="mentor" data-pose="wave"></div>
+          <div id="s11-logo" class="logo-stage">
+            <div class="sw-logo-card"><img class="sw-logo-img" src="assets/logos/google_meet.svg" alt="Google Meet" /><span class="sw-logo-name">Google Meet</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12. FEE & LAST DATE (71.28 - 80.49s) -->
+      <div id="sc12" class="clip stage-clip" data-start="71.28" data-duration="9.21" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s12-h" class="mg-head">
+            <div class="mg-serif">Registration Fee</div>
+            <div class="mg-hero"><span class="mg-accent">₹750</span> / USD 15</div>
+          </div>
+          <div id="s12-cal" style="position:absolute; left:330px; right:100px; top:500px; background:#ffffff; border-radius:26px; overflow:hidden; box-shadow:0 26px 65px rgba(15,39,68,0.16); text-align:center;">
+            <div style="background:#c24124; color:#fff; padding:22px; font-size:38px; font-weight:900; letter-spacing:0.04em;">DECEMBER 2026</div>
+            <div style="padding:48px 24px; position:relative;">
+              <div style="font-size:140px; font-weight:900; color:#0f2744; line-height:1;">5</div>
+              <svg viewBox="0 0 240 160" width="240" height="160" style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); pointer-events:none;">
+                <ellipse id="cal-ring" cx="120" cy="80" rx="95" ry="62" fill="none" stroke="#c24124" stroke-width="8" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+          <div id="c12-person" class="char-box" style="left:46px; top:510px; width:260px; height:480px;" data-char="mentor" data-pose="point-right"></div>
+        </div>
+      </div>
+
+      <!-- 13. ELIGIBILITY (80.49 - 91.10s) [4 DISTINCT 2D RESEARCHER CHARACTERS] -->
+      <div id="sc13" class="clip stage-clip" data-start="80.49" data-duration="10.61" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s13-h" class="mg-head">
+            <div class="mg-serif">Designed For</div>
+            <div class="mg-hero"><span class="mg-accent">Researchers</span></div>
+          </div>
+          <div style="position:absolute; left:80px; right:80px; top:430px; display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+            <div id="w1" class="paper-panel" style="position:static; padding:22px; display:flex; flex-direction:column; align-items:center; gap:10px;">
+              <div class="char-inline" style="width:150px; height:210px;" data-char="student" data-pose="wave"></div>
+              <div style="font-size:25px; font-weight:900;">UG &amp; PG Students</div>
+            </div>
+            <div id="w2" class="paper-panel" style="position:static; padding:22px; display:flex; flex-direction:column; align-items:center; gap:10px;">
+              <div class="char-inline" style="width:150px; height:210px;" data-char="scholar" data-pose="wave"></div>
+              <div style="font-size:25px; font-weight:900;">Research Scholars</div>
+            </div>
+            <div id="w3" class="paper-panel" style="position:static; padding:22px; display:flex; flex-direction:column; align-items:center; gap:10px;">
+              <div class="char-inline" style="width:150px; height:210px;" data-char="mentor" data-pose="wave"></div>
+              <div style="font-size:25px; font-weight:900;">Postdocs &amp; Faculty</div>
+            </div>
+            <div id="w4" class="paper-panel" style="position:static; padding:22px; display:flex; flex-direction:column; align-items:center; gap:10px;">
+              <div class="char-inline" style="width:150px; height:210px;" data-char="scientist" data-pose="wave"></div>
+              <div style="font-size:25px; font-weight:900;">R&amp;D Scientists</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 14. FINAL CTA (91.10 - 96.54s) -->
+      <div id="sc14" class="clip stage-clip" data-start="91.10" data-duration="5.44" data-track-index="0" data-layout-allow-overflow>
+        <div class="stage-in">
+          <div id="s14-h" class="mg-head">
+            <div class="mg-serif">Take the next step</div>
+          </div>
+          <div id="s14-logo" style="position:absolute; left:330px; right:80px; top:380px; text-align:center;">
+            <img src="assets/logos/vidyothini_transparent.png" alt="Vidyothini Edutech" style="width:390px; height:auto;"/>
+          </div>
+          <div id="s14-cta" style="position:absolute; left:330px; right:80px; top:840px; text-align:center;">
+            <div style="display:inline-block; background:#c24124; color:#fff; padding:24px 54px; border-radius:99px; font-size:42px; font-weight:900; box-shadow:0 20px 50px rgba(194,65,36,0.34);">
+              REGISTER NOW
+            </div>
+            <div style="font-family:var(--mk-mono); font-size:30px; font-weight:800; color:var(--mk-navy); margin-top:20px;">
+              vidyothiniedutech.com
+            </div>
+          </div>
+          <div id="c14-person" class="char-box" style="left:50px; top:480px; width:270px; height:520px;" data-char="mentor" data-pose="wave"></div>
+        </div>
+      </div>
+
+      <!-- Theme-matched MotionKit Kinetic Captions -->
+      <div class="mk-caps" id="caps"></div>
+    </div>
+
+    <script>
+      // === 2D ILLUSTRATED CHARACTER GENERATOR (Articulated SVG) ===
+      const CHAR_PAL = {
+        mentor:    { skin: "#e5a982", hair: "#1e293b", coat: "#0f2744", shirt: "#ffffff", tie: "#c24124", glasses: true },
+        scientist: { skin: "#d99b78", hair: "#292524", coat: "#ffffff", shirt: "#0e7490", tie: "#0f2744", glasses: true },
+        scholar:   { skin: "#eab696", hair: "#451a03", coat: "#c24124", shirt: "#f8fafc", tie: "", glasses: true },
+        student:   { skin: "#d6946e", hair: "#0f172a", coat: "#0e7490", shirt: "#f8fafc", tie: "", glasses: false }
+      };
+
+      function buildCharacterSVG(type, pose) {
+        const p = CHAR_PAL[type] || CHAR_PAL.mentor;
+        const armRRot = pose === "point-right" ? -55 : pose === "wave" ? -125 : -15;
+        const armLRot = pose === "point-left" ? 55 : 18;
+        return `
+          <svg viewBox="0 0 240 380" width="100%" height="100%">
+            <!-- Legs -->
+            <rect x="86" y="270" width="26" height="90" rx="12" fill="#1e293b"/>
+            <rect x="128" y="270" width="26" height="90" rx="12" fill="#1e293b"/>
+            <!-- Torso / Blazer or Lab Coat -->
+            <path d="M 68 158 Q 120 146 172 158 L 182 282 L 58 282 Z" fill="${p.coat}"/>
+            <polygon points="100,154 140,154 120,218" fill="${p.shirt}"/>
+            ${p.tie ? `<polygon points="115,162 125,162 128,214 120,226 112,214" fill="${p.tie}"/>` : ""}
+            <!-- Left Arm -->
+            <g class="arm-l" transform="translate(68,168) rotate(${armLRot})">
+              <rect x="-13" y="0" width="26" height="92" rx="13" fill="${p.coat}"/>
+              <circle cx="0" cy="96" r="14" fill="${p.skin}"/>
+            </g>
+            <!-- Right Arm -->
+            <g class="arm-r" transform="translate(172,168) rotate(${armRRot})">
+              <rect x="-13" y="0" width="26" height="92" rx="13" fill="${p.coat}"/>
+              <circle cx="0" cy="96" r="14" fill="${p.skin}"/>
+            </g>
+            <!-- Head -->
+            <g class="char-head" transform="translate(120,96)">
+              <rect x="-14" y="34" width="28" height="28" rx="10" fill="${p.skin}"/>
+              <circle cx="0" cy="0" r="46" fill="${p.skin}"/>
+              <!-- Hair -->
+              <path d="M -46 -6 C -46 -52, 46 -52, 46 -6 C 32 -28, -32 -28, -46 -6 Z" fill="${p.hair}"/>
+              <!-- Eyes -->
+              <g class="char-eyes">
+                <circle cx="-16" cy="-2" r="5" fill="#0f172a"/>
+                <circle cx="16" cy="-2" r="5" fill="#0f172a"/>
+              </g>
+              ${p.glasses ? `<rect x="-30" y="-12" width="26" height="20" rx="5" fill="none" stroke="#0f2744" stroke-width="3"/><rect x="4" y="-12" width="26" height="20" rx="5" fill="none" stroke="#0f2744" stroke-width="3"/><line x1="-4" y1="-2" x2="4" y2="-2" stroke="#0f2744" stroke-width="3"/>` : ""}
+              <!-- Smile -->
+              <path d="M -12 18 Q 0 28 12 18" fill="none" stroke="#7c2d12" stroke-width="3.5" stroke-linecap="round"/>
+            </g>
+            ${pose === "laptop" ? `<polygon points="145,235 225,235 215,275 135,275" fill="#334155"/><rect x="135" y="275" width="90" height="10" rx="4" fill="#0f172a"/>` : ""}
+          </svg>`;
+      }
+
+      document.querySelectorAll("[data-char]").forEach(el => {
+        el.innerHTML = buildCharacterSVG(el.dataset.char, el.dataset.pose);
+      });
+
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const MK = MotionKit(tl, { fps: 30 });
+
+      function animateChar(sel, tStart, dur) {
+        MK.popIn(sel, tStart);
+        const head = sel + " .char-head";
+        const armR = sel + " .arm-r";
+        const eyes = sel + " .char-eyes";
+        const reps = Math.max(1, Math.floor(dur / 1.8));
+        tl.to(head, { rotation: 4, duration: 0.9, yoyo: true, repeat: reps, ease: "sine.inOut", transformOrigin: "0px 30px" }, tStart + 0.3);
+        tl.to(armR, { rotation: "+=14", duration: 0.85, yoyo: true, repeat: reps, ease: "sine.inOut" }, tStart + 0.3);
+        for (let bt = tStart + 1.4; bt < tStart + dur - 0.3; bt += 2.8) {
+          tl.to(eyes, { scaleY: 0.1, duration: 0.08, yoyo: true, repeat: 1, transformOrigin: "0px -2px" }, bt);
+        }
+      }
+
+      // 1. Hook
+      MK.blurRise("#s1-h", 0.15); MK.popIn("#s1-win", 0.35); MK.draw("#s1-wave", 0.7, 1.8, 1200);
+      animateChar("#c1-person", 0.3, 5.1);
+
+      // 2. Intro
+      MK.blurRise("#s2-h", 5.8); MK.popIn("#s2-logo", 9.0); MK.blurRise("#s2-org", 12.6);
+      animateChar("#c2-person", 5.9, 14.0);
+
+      // 3. 6 Core Areas
+      MK.blurRise("#s3-h", 20.36); MK.popIn("#s3-grid", 20.6);
+      [["#g1",21.0],["#g2",21.4],["#g3",21.8],["#g4",22.2],["#g5",22.6],["#g6",23.0]].forEach(([s,t]) => MK.chipIn(s, t));
+      animateChar("#c3-person", 20.4, 4.2);
+
+      // 4. PXRD / FullProf
+      MK.blurRise("#s4-h", 24.86); MK.popIn("#s4-win", 25.0);
+      MK.draw("#pxrd-c1", 25.2, 1.4, 1500); MK.draw("#pxrd-c2", 25.5, 1.4, 1500);
+      MK.popIn("#s4-logo", 26.8);
+      animateChar("#c4-person", 24.9, 3.4);
+
+      // 5. Spectroscopy / OriginPro
+      MK.blurRise("#s5-h", 28.54); MK.popIn("#s5-win", 28.7);
+      MK.draw("#spec-c1", 28.9, 1.5, 1400); MK.draw("#spec-c2", 29.2, 1.5, 1400);
+      MK.popIn("#s5-logo", 31.3);
+      animateChar("#c5-person", 28.6, 4.8);
+
+      // 6. Thermal Analysis
+      MK.blurRise("#s6-h", 33.70); MK.popIn("#s6-win", 33.9);
+      MK.draw("#th-c1", 34.1, 1.6, 1400); MK.draw("#th-c2", 34.5, 1.6, 1400);
+      animateChar("#c6-person", 33.8, 6.1);
+
+      // 7. NMR / TopSpin
+      MK.blurRise("#s7-h", 40.20); MK.popIn("#s7-win", 40.4);
+      MK.draw("#nmr-c1", 40.6, 1.4, 1500); MK.popIn("#s7-logo", 42.1);
+      animateChar("#c7-person", 40.3, 3.3);
+
+      // 8. Molecular Docking / AutoDock Vina
+      MK.blurRise("#s8-h", 43.86); MK.popIn("#s8-win", 44.0);
+      tl.fromTo("#dock-lig", { x: -110, y: -80, scale: 0.7, opacity: 0 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 1.1, ease: "back.out(1.6)" }, 44.4);
+      MK.popIn("#s8-logo", 46.2);
+      animateChar("#c8-person", 43.9, 4.3);
+
+      // 9. Figure Design
+      MK.blurRise("#s9-h", 48.52); MK.popIn("#s9-win", 48.7);
+      [["#f1",49.0],["#f2",49.4],["#f3",49.8],["#f4",50.2]].forEach(([s,t]) => MK.popIn(s, t));
+      animateChar("#c9-person", 48.6, 4.1);
+
+      // 10. 75% Hands-On
+      MK.blurRise("#s10-h", 53.02); MK.popIn("#s10-card", 53.2);
+      tl.fromTo("#s10-ring", { strokeDasharray: 528, strokeDashoffset: 528 }, { strokeDashoffset: 132, duration: 1.2, ease: "power2.out" }, 53.5);
+      MK.counter("#s10-pct", 0, 75, 53.5, 1.2, (v) => Math.round(v) + "%");
+      animateChar("#c10-person", 53.1, 8.5);
+
+      // 11. Dates, Time & Google Meet
+      MK.blurRise("#s11-h", 62.02); MK.popIn("#s11-logo", 63.6); MK.popIn("#s11-clock", 66.2);
+      tl.to("#clock-hand", { rotation: 60, transformOrigin: "130px 130px", duration: 2.0, ease: "power2.out" }, 66.4);
+      animateChar("#c11-person", 62.1, 8.9);
+
+      // 12. Fee & Deadline
+      MK.blurRise("#s12-h", 71.38); MK.popIn("#s12-cal", 76.2); MK.draw("#cal-ring", 76.8, 0.75, 520);
+      animateChar("#c12-person", 71.5, 8.7);
+
+      // 13. Eligibility (4 Animated Researcher Characters)
+      MK.blurRise("#s13-h", 80.58);
+      [["#w1",81.8],["#w2",83.8],["#w3",85.8],["#w4",87.8]].forEach(([s,t]) => animateChar(s, t, 4.5));
+
+      // 14. Final CTA
+      MK.blurRise("#s14-h", 91.20); MK.popIn("#s14-logo", 93.1); MK.popIn("#s14-cta", 93.6);
+      animateChar("#c14-person", 91.3, 5.0);
+
+      // Theme-matched Kinetic Captions
+      MK.captions({ words: window.WORDS, container: "#caps", end: 96.54 });
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+[
+  {"t": 5.42, "cue": "whoosh", "fx": "Intro transition"},
+  {"t": 18.80, "cue": "whoosh", "fx": "Six days transition"},
+  {"t": 23.86, "cue": "whoosh", "fx": "PXRD transition"},
+  {"t": 25.50, "cue": "pop", "fx": "FullProf logo"},
+  {"t": 27.68, "cue": "whoosh", "fx": "Spectroscopy transition"},
+  {"t": 29.80, "cue": "pop", "fx": "OriginPro logo"},
+  {"t": 32.15, "cue": "whoosh", "fx": "Thermal transition"},
+  {"t": 36.62, "cue": "whoosh", "fx": "NMR transition"},
+  {"t": 38.20, "cue": "pop", "fx": "TopSpin logo"},
+  {"t": 40.22, "cue": "whoosh", "fx": "Docking transition"},
+  {"t": 42.30, "cue": "pop", "fx": "AutoDock Vina logo"},
+  {"t": 44.76, "cue": "whoosh", "fx": "Figure design transition"},
+  {"t": 47.62, "cue": "whoosh", "fx": "75% Hands-On transition"},
+  {"t": 55.22, "cue": "whoosh", "fx": "Schedule transition"},
+  {"t": 59.80, "cue": "pop", "fx": "Google Meet logo"},
+  {"t": 72.20, "cue": "hit", "fx": "Fee reveal"},
+  {"t": 75.84, "cue": "pop", "fx": "Deadline reveal"},
+  {"t": 81.80, "cue": "shimmer", "fx": "Vidyothini logo CTA"}
+]
